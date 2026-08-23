@@ -32,6 +32,48 @@ const SCHEMA = {
   required: ['category', 'items'],
 }
 
+// Lines that are never a product, however confidently the model returns them.
+//
+// A real Mercadona scan came back with "Precio Unitario 14,95 €/Kg.",
+// "(C) Imp 21,00%" and "Bolsa T-shirt Venta 0,370 A 1 C" as items. The prompt
+// already says to skip taxes and totals; the model did it anyway. Asking more
+// firmly is not a fix — a receipt either says "Precio Unitario" or it
+// doesn't, so this belongs in code where it happens every time.
+const NOT_A_PRODUCT = [
+  /precio\s*unitario/i,      // a unit-price line describing the item above
+  /\bimp(uesto)?\b.*%/i,      // "(C) Imp 21,00%"
+  /\biva\b/i,
+  /\bsubtotal\b/i,
+  /\btotal\b/i,
+  /\bcambio\b/i,             // change given
+  /\befectivo\b/i,           // paid in cash
+  /\btarjeta\b/i,            // paid by card
+  /\bentrega\b/i,
+  /\bahorro\b/i,             // savings summary line
+  /\bn[ºo°]?\s*factura\b/i,
+  /^\s*[\d\s.,%/-]+\s*$/,     // nothing but digits and punctuation
+]
+
+// Supermarket tills append their own codes to a product line — "Pepper Chile
+// Rojo 1 A", "Kiwi Verde Zespri 3/ 1 A 1 A", "Bolsa T-shirt Venta 0,370 A 1 C".
+// They are register bookkeeping, not part of what you bought.
+//
+// Peels trailing tokens one at a time — a lone capital, a bare number, a
+// stray slash — rather than one big regex, because the codes come in
+// unpredictable combinations. Units survive: "1L" and "2L" are not bare
+// numbers, so "Leche Pascual 1L" keeps its size.
+function stripTillCodes(name: string) {
+  let s = String(name).trim()
+  for (;;) {
+    const next = s.replace(/[\s/]*(?:\b[A-Z]\b|\d+(?:[.,]\d+)?|\/)\s*$/, '').trim()
+    if (next === s || !next) break
+    s = next
+  }
+  return s || name
+}
+
+const isProduct = (name: string) => !!name && !NOT_A_PRODUCT.some((re) => re.test(name))
+
 // The prompt asks for one line per base product, but the model still slips
 // sometimes — and collapsing duplicates is arithmetic, which belongs in code
 // rather than in a language model's head. Same name (ignoring case and
@@ -43,9 +85,14 @@ function mergeItems(raw: unknown) {
   const seen = new Map<string, number>() // key -> index in out
 
   for (const it of raw) {
-    const name = String(it?.name ?? '').trim()
+    const rawName = String(it?.name ?? '').trim()
     const price = Number(it?.price)
-    if (!name || !Number.isFinite(price)) continue
+    if (!rawName || !Number.isFinite(price)) continue
+    // Drop the till's own bookkeeping lines, then clean the codes off what's
+    // left, before anything is merged — otherwise "Pepper Chile Rojo 1 A" and
+    // "Pepper Chile Rojo 2 A" look like two different products.
+    if (!isProduct(rawName)) continue
+    const name = stripTillCodes(rawName) || rawName
     // A negative line means the model emitted a discount as its own item after
     // all. Take it off the product it names rather than dropping it, so the
     // items still add up to something close to the receipt.
@@ -102,6 +149,8 @@ Deno.serve(async (req) => {
 - merchant: the shop or business name (e.g. "Mercadona", "Zara", "Clínica Dental Ruiz"). This becomes the expense's title, so a real name matters far more than perfect formatting. Read it from ANYWHERE on the receipt, not only the top line: the brand is often a logo image rather than text, and the printed text may only be a legal entity ("INDUSTRIA DE DISEÑO TEXTIL SA" is Zara, "DISTRIBUIDORA INTERNACIONAL DE ALIMENTACION" is Dia) or a store code. Prefer the name a customer would actually say — the shopfront brand — over the legal name. Check the logo, the header, the footer, the loyalty-card line and the web address if one is printed: "zara.com" in the footer means the merchant is Zara. Return the brand alone, without branch numbers, addresses or "S.A."/"S.L.".
 - category: pick the single best fit from the allowed list, based on the shop/items.
 - items: the products bought. Skip barcodes, taxes, payment lines and totals. If the category isn't Groceries you may return an empty array.
+  Never return a line that describes a price rather than a thing: "Precio Unitario 14,95 €/Kg." is the unit price of the product above it, not a product. Nor tax lines ("Imp 21,00%", "IVA"), nor payment lines ("Efectivo", "Tarjeta", "Cambio"), nor a savings summary ("Ahorro").
+  Leave off the till's own codes: "Pepper Chile Rojo 1 A" is "Peppers", "Kiwi Verde Zespri 3/ 1 A 1 A" is "Kiwi".
 
 Two rules matter more than literal transcription:
 
