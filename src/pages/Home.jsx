@@ -71,6 +71,14 @@ export default function Home() {
 
   const mine = useMemo(() => all.filter((e) => e.scope === 'private' && e.paid_by === user?.id), [all, user?.id])
   const shared = useMemo(() => all.filter((e) => e.scope === 'shared'), [all])
+  // Business spending is money that actually left your account this month.
+  // It may be tax-deductible later, but "deductible" is not "free" — and
+  // business INCOME was already being counted on the income side, so leaving
+  // these out made the same money asymmetric: earnings in, costs invisible.
+  const business = useMemo(
+    () => all.filter((e) => e.scope === 'business' && e.paid_by === user?.id),
+    [all, user?.id]
+  )
 
   // 1 — What did this month actually do to my money.
   //
@@ -88,9 +96,10 @@ export default function Home() {
     const income = (hasRecurringIncome ? 0 : myIncome || 0) + myBonuses
     const spent =
       summarize(onlySpending(mine, notSpending)).total +
+      summarize(onlySpending(business, notSpending)).total +
       myShareOfShared(onlySpending(shared, notSpending), user?.id)
     return { income, spent, saved: income - spent, pct: income > 0 ? ((income - spent) / income) * 100 : null }
-  }, [bonuses, myIncome, hasRecurringIncome, mine, shared, user?.id, notSpending])
+  }, [bonuses, myIncome, hasRecurringIncome, mine, business, shared, user?.id, notSpending])
 
   // 2 — Everything YOU moved, money out and money in together, newest first —
   // private, shared or business alike. Your partner's own movements belong on
