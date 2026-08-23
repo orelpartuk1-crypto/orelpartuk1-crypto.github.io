@@ -18,6 +18,7 @@ export const GROCERY_ITEMS = [
   { name: 'Courgette', es: 'calabacín' }, { name: 'Aubergine', es: 'berenjena' },
   { name: 'Broccoli', es: 'brócoli' }, { name: 'Cauliflower', es: 'coliflor' },
   { name: 'Mushrooms', es: 'champiñones' }, { name: 'Avocado', es: 'aguacate' },
+  { name: 'Chilli', es: 'chile' }, { name: 'Carrier bag', es: 'bolsa' },
   { name: 'Green beans', es: 'judías verdes' }, { name: 'Leek', es: 'puerro' },
   { name: 'Celery', es: 'apio' }, { name: 'Pumpkin', es: 'calabaza' },
   { name: 'Corn', es: 'maíz' }, { name: 'Fresh herbs', es: 'hierbas frescas' },
@@ -144,11 +145,28 @@ const norm = (s) =>
 // first time. Matching each raw line against the same item/alias list the
 // manual picker uses folds them back into one recognisable thing, English
 // or Spanish, generic family or specific product.
+// Receipts name things in the singular as often as the plural — a till prints
+// "Pepper Chile Rojo" and "Platano de Canarias" while the list stores
+// "Peppers" and "plátanos". Matching the stored form only meant those stayed
+// raw, so each alias is also tried with its plural ending removed.
+//
+// Only aliases of 4+ characters are singularized: shaving a letter off a
+// short word ("ajo", "te") turns it into a fragment that matches almost
+// anything, which would mislabel far more than it fixes.
+const variants = (word) => {
+  const w = norm(word)
+  const out = [w]
+  if (w.length >= 5 && w.endsWith('es')) out.push(w.slice(0, -2))
+  if (w.length >= 4 && w.endsWith('s')) out.push(w.slice(0, -1))
+  return out
+}
+
 export function canonicalizeGroceryName(raw) {
   if (!raw) return raw
   const t = norm(raw)
   for (const item of MATCHERS) {
-    if (t.includes(norm(item.es)) || t.includes(norm(item.name))) return item.name
+    const forms = [...variants(item.es), ...variants(item.name)]
+    if (forms.some((f) => f && t.includes(f))) return item.name
   }
   return raw.trim()
 }

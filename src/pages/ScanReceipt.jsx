@@ -136,10 +136,18 @@ export default function ScanReceipt() {
       // Several lines of the same product come back merged, so show the count
       // the same way the regex parser does — "3× Cheese", not a bare "Cheese"
       // whose price looks inexplicably high.
-      setItems((res.items || []).map((i) => ({
-        name: i.qty > 1 ? `${i.qty}× ${i.name}` : i.name,
+      // Fold each scanned line onto the same canonical name the manual picker
+      // uses, so a receipt's "Kiwi Verde Zespri" becomes the "Kiwi" you'd
+      // have tapped yourself. This list already backed the analytics
+      // grouping; it was simply never applied to what the scan shows, so
+      // every scan displayed the till's wording instead.
+      setItems((res.items || []).map((i) => {
+        const name = canonicalizeGroceryName(i.name)
+        return {
+        name: i.qty > 1 ? `${i.qty}× ${name}` : name,
         price: (Number.isInteger(Number(i.price)) ? String(i.price) : Number(i.price).toFixed(2)).replace('.', ','),
-      })))
+        }
+      }))
       setStage('review')
     } catch (e2) {
       setErr(t('Could not read the receipt. Try a clearer, well-lit photo.'))
