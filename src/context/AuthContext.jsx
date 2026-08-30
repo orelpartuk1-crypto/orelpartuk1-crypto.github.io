@@ -16,6 +16,14 @@ export function AuthProvider({ children }) {
   const [household, setHousehold] = useState(null)
   const [members, setMembers] = useState([])
   const [loading, setLoading] = useState(true)
+  // Signing in sets the session immediately, but the profile (and with it the
+  // household) is fetched right after, asynchronously. For that gap the app
+  // knows "signed in" and "no household yet" at the same time — which is
+  // indistinguishable from a genuinely new user, so App's Shell showed the
+  // create-a-household screen for a second before correcting itself. Tracking
+  // the fetch separately keeps the splash up until the answer is actually
+  // known.
+  const [profileLoading, setProfileLoading] = useState(false)
   const [recoveryMode, setRecoveryMode] = useState(false) // true after a "reset password" email link is opened
 
   // Load the profile + household + members for the signed-in user.
@@ -88,7 +96,12 @@ export function AuthProvider({ children }) {
     const { data: sub } = supabase.auth.onAuthStateChange(async (event, s) => {
       if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true)
       setSession(s)
-      await refreshProfile(s?.user?.id)
+      if (s?.user?.id) setProfileLoading(true)
+      try {
+        await refreshProfile(s?.user?.id)
+      } finally {
+        setProfileLoading(false)
+      }
     })
     return () => {
       active = false
@@ -103,6 +116,7 @@ export function AuthProvider({ children }) {
     household,
     members,
     loading,
+    profileLoading,
     myIncome: Number(priv?.monthly_income || 0),
     hasBusiness: Boolean(priv?.has_business),
     quickKey: priv?.quick_key || null,
