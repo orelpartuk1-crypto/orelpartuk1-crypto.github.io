@@ -70,9 +70,12 @@ function SetupNeeded() {
 
 // Shell that decides what to show based on auth state.
 function Shell() {
-  const { loading, session, household, recoveryMode } = useAuth()
+  const { loading, profileLoading, session, household, recoveryMode } = useAuth()
 
-  if (loading) return <Splash />
+  // `profileLoading` matters on the sign-in that follows a deep link: without
+  // it the household is briefly null while it loads, and this fell through to
+  // the create-a-household screen for someone who already has one.
+  if (loading || profileLoading) return <Splash />
   if (recoveryMode) return <ResetPassword />
   if (!session) return <Login />
   if (!household) return <Onboarding />
