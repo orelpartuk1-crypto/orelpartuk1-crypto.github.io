@@ -11,7 +11,8 @@
     "check:logos": "node scripts/check-logos.mjs",
     "check:outbox": "node scripts/check-outbox.mjs",
     "sync:merchants": "node scripts/sync-merchants.mjs",
-    "check:merchants": "node scripts/sync-merchants.mjs --check"
+    "check:merchants": "node scripts/sync-merchants.mjs --check",
+    "check:undefined": "node scripts/check-undefined.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
