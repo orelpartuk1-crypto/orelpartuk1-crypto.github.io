@@ -38,6 +38,7 @@ button.card{cursor:pointer;min-height:118px}
 .bar{height:12px;background:rgba(0,0,0,.3);border-radius:9px;overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;background:var(--y);width:100%}
 .big{font-size:22px;font-weight:800;line-height:1.25}
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.vote button{min-height:110px;border-radius:24px;font-size:48px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.3)}.vote button span{font-size:17px}.vote button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
 .msg{background:var(--y);color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:600;margin:8px 0}
 .code{font-size:44px;font-weight:800;letter-spacing:6px;direction:ltr;display:inline-block}
 ol{padding-inline-start:20px;margin:6px 0}li{margin:3px 0}
@@ -55,7 +56,7 @@ const CATS=[
  ['שוער','pos'],['שחקן הגנה','pos'],['קשר','pos'],['חלוץ','pos'],
  ['שיחק בשנות ה-90','era'],['שיחק בשנות ה-2000','era'],['שיחק בשנות ה-2010','era'],['פעיל היום בליגת העל','era']];
 const TYPE={club:['קבוצה','#e63946'],car:['קריירה','#1d6fe0'],win:['תואר','#e0a800'],pos:['עמדה','#7b3fe4'],era:['תקופה','#0a9b6a']};
-const ACT={B:['חסימה','מניחים על ערימה ו"מבטלים" אותה. עונים רק על השאר. הבא חייב להניח עליה'],S:['החלפת כיוון','הופך את סדר התורות'],Y:['כרטיס צהוב','הבא בתור מושך קלף ומפסיד תור'],R:['כרטיס אדום','הבא בתור מושך 3 קלפים ומפסיד תור'],E:['תוספת זמן','עוד 15 שניות לתור שלך']};
+const ACT={B:['חסימה','מניחים על ערימה ו"מבטלים" אותה. עונים רק על השאר. הבא חייב להניח עליה'],S:['החלפת כיוון','הופך את סדר התורות'],Y:['כרטיס צהוב','הבא בתור מושך קלף ומפסיד תור'],R:['כרטיס אדום','הבא בתור מושך 3 קלפים ומפסיד תור'],E:['תוספת זמן','עוד 30 שניות לתור שלך']};
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').replace(/["'׳״\-\s]/g,'').toLowerCase();
@@ -74,7 +75,7 @@ function give(S,i,k){for(let j=0;j<k;j++)S.pl[i].h.push(draw())}
 function turn(S,i){S.t=i;S.ph='turn';S.dl=Date.now()+S.sec*1000;S.pend=null;S.vt={}}
 function nextTurn(S){let i=nxt(S,S.t);if(S.skip){S.skip=0;i=nxt(S,i)}turn(S,i)}
 function won(S){const p=S.pl[S.t];if(!p.h.length){S.ph='over';S.win=p.nm;return true}return false}
-function blank(host,local){return{ph:'lobby',pl:[],host,local,sec:30,hs:8,np:3,t:0,dir:1,piles:[0,1,2],blk:-1,used:[],vt:{},msg:'',dl:0,pend:null,skip:0}}
+function blank(host,local){return{ph:'lobby',pl:[],host,local,sec:60,hs:8,np:3,t:0,dir:1,piles:[0,1,2],blk:-1,used:[],vt:{},msg:'',dl:0,pend:null,skip:0}}
 function act(S,pid,a){
  const me=S.pl.findIndex(x=>x.id===pid), P=S.pl[S.t], active=P&&P.id===pid;
  if(a.k==='start'&&(S.ph==='lobby'||S.ph==='over')&&pid===S.host&&S.pl.length>=2){
@@ -91,9 +92,9 @@ function act(S,pid,a){
     if(c==='B'){S.blk=p}else{S.piles[p]=c;if(p===S.blk)S.blk=-1}
     const v=String(a.v||'').trim().slice(0,30);
     if(v&&S.used.some(u=>norm(u)===norm(v))){give(S,S.t,2);S.msg='"'+v+'" כבר נאמר במשחק. '+P.nm+' מושך/ת 2';nextTurn(S);return}
-    S.pend={ans:v};S.ph='judge';S.vt={};S.dl=Date.now()+30000;S.msg='';return}
+    S.pend={ans:v};S.ph='judge';S.vt={};S.dl=Date.now()+60000;S.msg='';return}
    P.h.splice(i,1);
-   if(c==='E'){S.dl+=15000;S.msg=P.nm+' לקח/ה תוספת זמן';return}
+   if(c==='E'){S.dl+=30000;S.msg=P.nm+' לקח/ה תוספת זמן';return}
    if(c==='S'){S.dir*=-1;S.msg=P.nm+' הפך/ה את הכיוון'}
    if(c==='Y'||c==='R'){const j=nxt(S,S.t),k=c==='Y'?1:3;give(S,j,k);S.skip=1;S.msg=P.nm+' נתן/ה '+(c==='Y'?'צהוב':'אדום')+' ל'+nm(S,j)+': מושך/ת '+k+' ומפסיד/ה תור'}
    if(!won(S))nextTurn(S);return}}
@@ -140,7 +141,7 @@ async function online(create){
 function doAct(a){
  if(S.local){act(S,a.k==='start'?S.host:S.pl[S.t].id,a);sel=null;render();return}
  sel=null;if(S.host===myId){act(S,myId,a);push();render()}else{send(a);if(a.k==='vote')V.voted=S.dl;render()}}
-setInterval(()=>{if(!S)return;if((S.local||S.host===myId)&&tick(S)){push();render();return}const tb=$('#tb');if(tb){const tot=S.ph==='judge'?30000:S.sec*1000,l=Math.max(0,S.dl-Date.now());tb.style.width=Math.min(100,100*l/tot)+'%';tb.style.background=l<5000?'var(--r)':'var(--y)'}},250);
+setInterval(()=>{if(!S)return;if((S.local||S.host===myId)&&tick(S)){push();render();return}const tb=$('#tb');if(tb){const tot=S.ph==='judge'?60000:S.sec*1000,l=Math.max(0,S.dl-Date.now());tb.style.width=Math.min(100,100*l/tot)+'%';tb.style.background=l<5000?'var(--r)':'var(--y)'}},250);
 
 // ---------- views ----------
 function cardHTML(c,attrs,extra){
@@ -184,11 +185,11 @@ function render(){
    }else h+=`<p class="big">${esc(P.nm)} חושב/ת… ⏱</p>`;
   }else if(S.ph==='judge'){
    h+=`<p class="mut">${esc(P.nm)} הניח/ה קלף וענה/תה:</p><p class="big">${esc(S.pend.ans?'"'+S.pend.ans+'"':'(התשובה נאמרה בקול)')}</p>`;
-   if(S.local)h+=`<p>השולחן מחליט: זה שחקן אמיתי שמתאים לכל הקלפים במרכז?</p><div class="row"><button class="y" data-vd="1">✔ מאושר</button><button class="r" data-vd="0">✖ פסול (מושך 2)</button></div>`;
+   if(S.local)h+=`<p>השולחן מחליט: זה שחקן אמיתי שמתאים לכל הקלפים במרכז?</p><div class="vote"><button class="y" data-vd="1">✔<span>נכון</span></button><button class="r" data-vd="0">✖<span>לא נכון</span></button></div>`;
    else{const vs=S.pl.filter(x=>x.id!==P.id),d=vs.filter(x=>x.id in S.vt).length;
     if(myTurn)h+=`<p>מחכים שהחברים יאשרו… (${d}/${vs.length})</p>`;
     else if(myId in S.vt||V.voted===S.dl)h+=`<p>הצבעת. (${d}/${vs.length})</p>`;
-    else h+=`<p>זה שחקן אמיתי שמתאים לכל הקלפים במרכז?</p><div class="row"><button class="y" data-vt="1">✔ מאשר/ת</button><button class="r" data-vt="0">✖ פסול</button></div>`;
+    else h+=`<p>זה שחקן אמיתי שמתאים לכל הקלפים במרכז?</p><div class="vote"><button class="y" data-vt="1">✔<span>נכון</span></button><button class="r" data-vt="0">✖<span>לא נכון</span></button></div>`;
     if(isHost)h+=`<p class="mut" style="margin-top:10px">מנהל החדר: <button class="g" data-vd="1">אשר עכשיו</button> <button class="g" data-vd="0">פסול עכשיו</button></p>`}}
   if(M&&!(S.local&&S.ph!=='turn')){h+=`<h2>היד שלך (${M.h.length})</h2><div class="hand">${M.h.map((c,i)=>cardHTML(c,myTurn&&S.ph==='turn'?`data-card="${i}"`:'',i===sel?'pick':'')).join('')}</div>`}
   h+=used();
@@ -199,7 +200,7 @@ function render(){
 }
 function preview(){const M=me(),c=M.h[sel],p=S.piles.slice();let blk=S.blk;if(c==='B')blk=V.pile;else{p[V.pile]=c;if(V.pile===blk)blk=-1}return p.filter((x,i)=>i!==blk).map(x=>CATS[x][0])}
 function settings(){const o=(id,lab,arr,v)=>`<label>${lab}<select id="${id}">${arr.map(n=>`<option ${n===v?'selected':''}>${n}</option>`).join('')}</select></label>`;
- return`<div class="row" style="margin-top:10px">${o('np','קלפים במרכז',[2,3],S.np)}${o('hs','קלפים ביד',[5,6,7,8,10],S.hs)}${o('sec','שניות לתור',[15,20,30,45,60],S.sec)}</div>`}
+ return`<div class="row" style="margin-top:10px">${o('np','קלפים במרכז',[2,3],S.np)}${o('hs','קלפים ביד',[5,6,7,8,10],S.hs)}${o('sec','שניות לתור',[30,45,60,90,120],S.sec)}</div>`}
 function rules(){return`<div class="box"><h2 style="margin-top:0">החוקים בקצרה</h2><ol>
 <li>כל שחקן מקבל 8 קלפים ביד. במרכז 3 ערימות, בכל אחת קלף קטגוריה גלוי.</li>
 <li>בתורך: מניחים קלף מהיד על אחת הערימות (הוא מכסה את מה שהיה שם), ואז אומרים שם של שחקן שמתאים <b>לכל</b> הקלפים שבמרכז.</li>
