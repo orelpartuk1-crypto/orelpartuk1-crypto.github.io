@@ -104,7 +104,7 @@ function act(S,pid,a){
    if(!won(S))nextTurn(S);return}}
  if(S.ph==='judge'){
   if(a.k==='verdict'&&(S.local||pid===S.host)){resolve(S,!!a.v);return}
-  if(a.k==='vote'&&me>=0&&!active){S.vt[pid]=a.v?1:0;if(S.pl.every(x=>x.id===P.id||x.id in S.vt))resolve(S)}}}
+  if(a.k==='vote'&&me>=0&&!active){S.vt[pid]=a.v?1:0;const vs=S.pl.filter(x=>x.id!==P.id).length;let y=0,n=0;for(const k in S.vt)S.vt[k]?y++:n++;if(y*2>=vs||n*2>vs||y+n>=vs)resolve(S)}}}
 function resolve(S,f){
  let y=0,n=0;for(const k in S.vt)S.vt[k]?y++:n++;const ok=f===undefined?y>=n:f, P=S.pl[S.t];
  if(ok){if(S.pend.ans){S.used.unshift(S.pend.ans);S.used=S.used.slice(0,15)}S.msg=P.nm+' צדק/ה'+(S.pend.ans?' עם "'+S.pend.ans+'"':'');if(won(S))return}
@@ -119,11 +119,14 @@ const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mq
 let cli=null, base='', myId='', S=null, V={mode:'home'}, aN=0, seen={}, sel=null;
 function connectBroker(k=0){return new Promise((res,rej)=>{
  if(typeof mqtt==='undefined')return rej('lib');if(k>=BROKERS.length)return rej('none');
- const c=mqtt.connect(BROKERS[k],{clientId:'pas_'+Math.random().toString(36).slice(2,10),connectTimeout:6000,reconnectPeriod:2000,keepalive:30,clean:true});
+ const c=mqtt.connect(BROKERS[k],{clientId:'pas_'+Math.random().toString(36).slice(2,10),connectTimeout:6000,reconnectPeriod:1000,keepalive:10,clean:true});
  let done=false;const t=setTimeout(()=>{if(!done){done=true;c.end(true);connectBroker(k+1).then(res,rej)}},7000);
  c.on('connect',()=>{if(!done){done=true;clearTimeout(t);res(c)}});})}
 function push(){if(cli&&S&&!S.local&&S.host===myId)cli.publish(base+'/s',JSON.stringify(S),{retain:true,qos:1})}
-function send(a){aN++;cli.publish(base+'/a',JSON.stringify(Object.assign({id:myId,n:aN},a)),{qos:1})}
+function send(a){aN=Math.max(aN+1,Date.now());cli.publish(base+'/a',JSON.stringify(Object.assign({id:myId,n:aN},a)),{qos:1})}
+let wl=null;async function wake(){try{if(navigator.wakeLock&&document.visibilityState==='visible'&&(!wl||wl.released))wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function conn(ok){V.conn=ok;const e=$('#cn');if(e){e.textContent=ok?'● מחובר':'● מתחבר מחדש…';e.style.color=ok?'#7CFC9A':'#ffb3b3'}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!cli)return;wake();if(!cli.connected)cli.reconnect();if(S&&S.host===myId){tick(S);push()}render()});
 async function online(create){
  const name=$('#nm').value.trim().slice(0,14), rs=$('#rs');
  if(!name){$('#nm').focus();$('#nm').placeholder='קודם שם 🙂';return}
@@ -134,6 +137,7 @@ async function online(create){
  try{cli=await connectBroker()}catch(e){rs.textContent='לא הצלחתי להתחבר לשרת. בדקו אינטרנט ונסו שוב.';return}
  myId=ls.get('id_'+code)||Math.random().toString(36).slice(2,10);ls.set('id_'+code,myId);
  base='pasgame-il/v2/'+code;V={mode:'online',code,name};try{history.replaceState(null,'','#'+code)}catch(e){}
+ wake();cli.on('connect',()=>{conn(true);if(S&&S.host===myId)push()});cli.on('close',()=>conn(false));cli.on('offline',()=>conn(false));
  cli.on('message',(topic,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}
   if(topic===base+'/s'){if(m.host===myId&&S&&S.host===myId)return;if(m.host===myId&&!S){S=m;cli.subscribe(base+'/a');render();return}if(m.host!==myId){S=m;const P=S.pl[S.t];if(!(P&&P.id===myId&&S.ph==='turn')){sel=null;V.pile=null}render()}}
   else if(topic===base+'/a'&&S&&S.host===myId){if(!m.id||(seen[m.id]||0)>=m.n)return;seen[m.id]=m.n;
@@ -164,9 +168,9 @@ function render(){
  if(V.mode==='home')return home();
  if(!S){app.innerHTML=`<h1>פאס!</h1><div class="box"><p class="big">מתחבר לחדר ${esc(V.code)}…</p><p class="mut">אם זה לוקח יותר מכמה שניות: בדקו שהקוד נכון ושמי שפתח את החדר עדיין בעמוד.</p><button id="bk">חזרה</button></div>`;$('#bk').onclick=()=>location.reload();return}
  const isHost=S.local||S.host===myId, P=S.pl[S.t], M=me(), myTurn=S.local||(P&&P.id===myId);
- let h=`<div class="row" style="justify-content:space-between"><h1 style="flex:0 1 auto">פאס!</h1>${S.local?'':`<span class="chip" style="flex:0 0 auto">חדר <b dir="ltr">${esc(V.code)}</b></span>`}</div>`;
+ let h=`<div class="row" style="justify-content:space-between"><h1 style="flex:0 1 auto">פאס!</h1>${S.local?'':`<span class="chip" style="flex:0 0 auto">חדר <b dir="ltr">${esc(V.code)}</b> <span id="cn" style="color:${V.conn===false?'#ffb3b3':'#7CFC9A'}">${V.conn===false?'● מתחבר מחדש…':'● מחובר'}</span></span>`}</div>`;
  if(S.ph==='lobby'){
-  if(!S.local)h+=`<div class="box"><p>קוד החדר:</p><span class="code">${esc(V.code)}</span><p class="mut">החברים פותחים את אותו קישור, כותבים שם ואת הקוד. אפשר גם לשלוח להם את הקישור של הדף הזה, הקוד כבר בתוכו.</p><button class="g" id="cp">העתקת קישור לחדר</button></div>`;
+  if(!S.local)h+=`<div class="box"><p>קוד החדר:</p><span class="code">${esc(V.code)}</span><p class="mut">החברים פותחים את אותו קישור, כותבים שם ואת הקוד. אפשר גם לשלוח להם את הקישור של הדף הזה, הקוד כבר בתוכו.</p><button class="g" id="cp">העתקת קישור לחדר</button>${isHost?'<p class="mut" style="margin-top:8px">⚠ הטלפון שלך מנהל את המשחק: השאר/י את הדף פתוח והמסך דלוק עד הסוף.</p>':''}</div>`;
   h+=`<h2>שחקנים (${S.pl.length})</h2><div class="chips">${S.pl.map(x=>`<span class="chip">${esc(x.nm)}</span>`).join('')}</div>`;
   h+=isHost?settings()+`<button class="y" id="st" ${S.pl.length<2?'disabled':''} style="width:100%;margin-top:10px">${S.pl.length<2?'מחכים לעוד שחקן…':'יאללה, מתחילים!'}</button>`:`<div class="box">מחכים שמי שפתח את החדר ילחץ "מתחילים"…</div>`;
   h+=rules();
