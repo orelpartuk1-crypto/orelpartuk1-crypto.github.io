@@ -30,6 +30,7 @@ button:disabled{opacity:.45;cursor:default}
 .card b{font-size:clamp(15px,4.4vw,22px);line-height:1.15;font-weight:800}
 .card small{font-size:12px;opacity:.7}
 .card.blk{background:#333;color:#fff;border-top-color:#000}
+.card.tgt{outline:4px dashed var(--y);outline-offset:3px;animation:pulse 1s ease-in-out infinite;cursor:pointer}@keyframes pulse{50%{transform:scale(1.04)}}.card.dim{opacity:.4}
 .card.pick{outline:4px solid var(--y);outline-offset:2px;transform:translateY(-4px)}
 .card.act{background:#2b2100;color:var(--y);border-top-color:var(--y)}
 button.card{cursor:pointer;min-height:118px}
@@ -50,11 +51,13 @@ ol{padding-inline-start:20px;margin:6px 0}li{margin:3px 0}
 <script>
 {
 const CATS=[
- ['מכבי תל אביב','club'],['מכבי חיפה','club'],['הפועל תל אביב','club'],['הפועל באר שבע','club'],['בית"ר ירושלים','club'],['הפועל חיפה','club'],['מכבי נתניה','club'],['בני סכנין','club'],['הפועל ירושלים','club'],['מ.ס. אשדוד','club'],['בני יהודה','club'],['הפועל פתח תקווה','club'],['מכבי פתח תקווה','club'],['עירוני קריית שמונה','club'],
- ['שיחק בחו"ל','car'],['שיחק באחת מ-5 הליגות הגדולות','car'],['שחקן נבחרת ישראל','car'],['כבש שער בנבחרת','car'],['זר (לא ישראלי)','car'],['שיחק בליגת האלופות','car'],
- ['זכה באליפות המדינה','win'],['זכה בגביע המדינה','win'],
- ['שוער','pos'],['שחקן הגנה','pos'],['קשר','pos'],['חלוץ','pos'],
- ['שיחק בשנות ה-90','era'],['שיחק בשנות ה-2000','era'],['שיחק בשנות ה-2010','era'],['פעיל היום בליגת העל','era']];
+ ['מכבי תל אביב','club',3],['מכבי חיפה','club',3],['הפועל תל אביב','club',3],['הפועל באר שבע','club',3],['בית"ר ירושלים','club',3],['הפועל חיפה','club',2],['מכבי נתניה','club',2],['בני יהודה','club',2],
+ ['שיחק בחו"ל','car',3],['שחקן נבחרת ישראל','car',3],['זר (לא ישראלי)','car',3],
+ ['זכה באליפות המדינה','win',3],['זכה בגביע המדינה','win',3],
+ ['שוער','pos',1],['שחקן הגנה','pos',2],['קשר','pos',2],['חלוץ','pos',2],
+ ['פעיל היום בליגת העל','era',2],['פרש מכדורגל','era',2]];
+const BAG=CATS.flatMap((c,i)=>Array(c[2]).fill(i));
+const CONFLICT=[['זר (לא ישראלי)','שחקן נבחרת ישראל']].map(([a,b])=>[CATS.findIndex(c=>c[0]===a),CATS.findIndex(c=>c[0]===b)]);
 const TYPE={club:['קבוצה','#e63946'],car:['קריירה','#1d6fe0'],win:['תואר','#e0a800'],pos:['עמדה','#7b3fe4'],era:['תקופה','#0a9b6a']};
 const ACT={B:['חסימה','מניחים על ערימה ו"מבטלים" אותה. עונים רק על השאר. הבא חייב להניח עליה'],S:['החלפת כיוון','הופך את סדר התורות'],Y:['כרטיס צהוב','הבא בתור מושך קלף ומפסיד תור'],R:['כרטיס אדום','הבא בתור מושך 3 קלפים ומפסיד תור'],E:['תוספת זמן','עוד 30 שניות לתור שלך']};
 const $=s=>document.querySelector(s), app=$('#app');
@@ -65,10 +68,11 @@ const ls={get:k=>{try{return localStorage.getItem('pas2_'+k)||''}catch(e){return
 
 // ---------- engine (host / single screen) ----------
 const ACTBAG='BBBSSSYYYREEE';
-function draw(){return Math.random()<.15?ACTBAG[rnd(ACTBAG.length)]:rnd(CATS.length)}
-function drawCat(){return rnd(CATS.length)}
+function draw(){return Math.random()<.15?ACTBAG[rnd(ACTBAG.length)]:drawCat()}
+function drawCat(){return BAG[rnd(BAG.length)]}
 function startPiles(n){let p;do{p=[];while(p.length<n){const c=drawCat();if(!p.includes(c))p.push(c)}}while(!okPiles(p));return p}
-function okPiles(p){const t=p.map(c=>CATS[c][1]);return t.every((x,i)=>x==='club'||t.indexOf(x)===i)&&t.filter(x=>x==='club').length<3}
+function okPiles(p){const t=p.map(c=>CATS[c][1]);return new Set(p).size===p.length&&t.every((x,i)=>x==='club'||t.indexOf(x)===i)&&t.filter(x=>x==='club').length<3&&!CONFLICT.some(([a,b])=>p.includes(a)&&p.includes(b))}
+function legal(piles,blk,c,p){if(c==='B')return blk<0;if(typeof c!=='number')return false;if(blk>=0&&p!==blk)return false;return okPiles([...piles.filter((x,i)=>i!==p&&i!==blk),c])}
 const nm=(S,i)=>S.pl[i]?S.pl[i].nm:'?';
 const nxt=(S,i)=>((i+S.dir)%S.pl.length+S.pl.length)%S.pl.length;
 function give(S,i,k){for(let j=0;j<k;j++)S.pl[i].h.push(draw())}
@@ -87,7 +91,7 @@ function act(S,pid,a){
   if(a.k==='play'){
    const i=a.i|0,c=P.h[i];if(c===undefined)return;
    if(typeof c==='number'||c==='B'){
-    const p=a.p|0;if(p<0||p>=S.piles.length)return;if(S.blk>=0&&p!==S.blk)return;if(c==='B'&&S.blk>=0)return;
+    const p=a.p|0;if(p<0||p>=S.piles.length)return;if(!legal(S.piles,S.blk,c,p))return;
     P.h.splice(i,1);
     if(c==='B'){S.blk=p}else{S.piles[p]=c;if(p===S.blk)S.blk=-1}
     const v=String(a.v||'').trim().slice(0,30);
@@ -147,10 +151,12 @@ setInterval(()=>{if(!S)return;if((S.local||S.host===myId)&&tick(S)){push();rende
 function cardHTML(c,attrs,extra){
  if(typeof c==='number'){const[t,ty]=CATS[c];return`<${attrs?'button':'div'} class="card ${extra||''}" style="--t:${TYPE[ty][1]}" ${attrs||''}><small>${TYPE[ty][0]}</small><b>${esc(t)}</b></${attrs?'button':'div'}>`}
  return`<${attrs?'button':'div'} class="card act ${extra||''}" ${attrs||''}><small>קלף פעולה</small><b>${ACT[c][0]}</b></${attrs?'button':'div'}>`}
-function pilesHTML(click){return`<div class="table"><div class="piles" style="--n:${S.piles.length}">${S.piles.map((c,i)=>{
- const can=click&&(S.blk<0||i===S.blk)&&!(sel!==null&&me().h[sel]==='B'&&S.blk>=0);
- if(i===S.blk)return`<${can?'button':'div'} class="card blk" ${can?`data-pile="${i}"`:''}><small>חסום</small><b>אין קטגוריה</b></${can?'button':'div'}>`;
- return cardHTML(c,can?`data-pile="${i}"`:'')}).join('')}</div><div class="bar"><i id="tb"></i></div></div>`}
+function pilesHTML(){const M=me(),mine=S.ph==='turn'&&M&&(S.local||(S.pl[S.t]&&S.pl[S.t].id===myId));const pick=mine&&sel!==null?M.h[sel]:undefined;const place=typeof pick==='number'||pick==='B';
+ return`<div class="table"><div class="piles" style="--n:${S.piles.length}">${S.piles.map((c0,i)=>{
+ let c=c0,isB=i===S.blk;const ch=place&&V.pile===i;if(ch){if(pick==='B')isB=true;else{c=pick;isB=false}}
+ const can=place&&legal(S.piles,S.blk,pick,i),at=can?`data-pile="${i}"`:'',cl=(ch?'pick ':'')+(can&&!ch&&(V.pile===null||V.pile===undefined)?'tgt':'');
+ if(isB)return`<${at?'button':'div'} class="card blk ${cl}" ${at}><small>חסום</small><b>אין קטגוריה</b></${at?'button':'div'}>`;
+ return cardHTML(c,at,cl)}).join('')}</div><div class="bar"><i id="tb"></i></div></div>`}
 function me(){return S.local?S.pl[S.t]:S.pl.find(x=>x.id===myId)}
 function scores(){return`<div class="chips">${S.pl.map((x,i)=>`<span class="chip ${i===S.t&&S.ph!=='lobby'?'on':''}">${esc(x.nm)} · ${x.h.length} קלפים${!S.local&&x.id===myId?' (את/ה)':''}</span>`).join('')}<span class="chip">כיוון ${S.dir>0?'⟵':'⟶'}</span></div>`}
 function used(){return S.used.length?`<p class="mut">כבר נאמרו: ${S.used.map(esc).join(' · ')}</p>`:''}
@@ -169,15 +175,14 @@ function render(){
   h+=isHost?settings()+`<button class="y" id="st" style="width:100%;margin-top:10px">משחק חוזר</button>`:'<p>מחכים למשחק חוזר…</p>';
  }else{
   h+=scores()+(S.msg?`<div class="msg">${esc(S.msg)}</div>`:'');
-  const pickingPile=S.ph==='turn'&&myTurn&&sel!==null&&(typeof M.h[sel]==='number'||M.h[sel]==='B');
-  h+=pilesHTML(pickingPile);
+  h+=pilesHTML();
   if(S.ph==='turn'){
    if(myTurn){
     h+=`<p class="big">${S.local?esc(P.nm)+', ':''}התור שלך!</p>`;
     if(sel===null)h+=`<p>1. בחר/י קלף מהיד. ${S.blk>=0?'<b>יש ערימה חסומה: חייבים להניח עליה.</b>':''}</p>`;
     else if(typeof M.h[sel]==='number'||M.h[sel]==='B'){
-     if(V.pile===undefined||V.pile===null)h+=`<p>2. לחץ/י על הערימה במרכז שעליה תניח/י את הקלף.</p>`;
-     else h+=`<p>3. תן/י שם של שחקן שמתאים ל${S.blk>=0&&M.h[sel]!=='B'&&V.pile!==S.blk?'':''}כל הקלפים שיהיו במרכז:</p><p class="mut">במרכז יהיו: ${preview().map(esc).join(' + ')}</p>
+     if(V.pile===undefined||V.pile===null)h+=`<p class="big" style="color:var(--y)">⬆ עכשיו לחץ/י על הקלף בשולחן שתרצה/י להחליף (המסומנים בצהוב)</p>`;
+     else h+=`<p>מי השחקן שמתאים ל<b>כל</b> הקלפים בשולחן? <span class="mut">(רוצה להחליף קלף אחר? לחץ/י עליו בשולחן)</span></p>
       <div class="row"><input id="an" maxlength="30" placeholder="${S.local?'שם השחקן (או פשוט להגיד בקול)':'כתוב/כתבי כאן את שם השחקן'}" autocomplete="off"></div>
       <div class="row" style="margin-top:8px"><button class="y" id="go">מניח/ה ועונה!</button></div>`}
     else h+=`<p>${ACT[M.h[sel]][1]}</p><button class="y" id="ac">הפעלת ${ACT[M.h[sel]][0]}</button>`;
@@ -191,7 +196,7 @@ function render(){
     else if(myId in S.vt||V.voted===S.dl)h+=`<p>הצבעת. (${d}/${vs.length})</p>`;
     else h+=`<p>זה שחקן אמיתי שמתאים לכל הקלפים במרכז?</p><div class="vote"><button class="y" data-vt="1">✔<span>נכון</span></button><button class="r" data-vt="0">✖<span>לא נכון</span></button></div>`;
     if(isHost)h+=`<p class="mut" style="margin-top:10px">מנהל החדר: <button class="g" data-vd="1">אשר עכשיו</button> <button class="g" data-vd="0">פסול עכשיו</button></p>`}}
-  if(M&&!(S.local&&S.ph!=='turn')){h+=`<h2>היד שלך (${M.h.length})</h2><div class="hand">${M.h.map((c,i)=>cardHTML(c,myTurn&&S.ph==='turn'?`data-card="${i}"`:'',i===sel?'pick':'')).join('')}</div>`}
+  if(M&&!(S.local&&S.ph!=='turn')){h+=`<h2>היד שלך (${M.h.length})</h2>${myTurn&&S.ph==='turn'?'<p class="mut">קלף אפור = אין לו מקום חוקי בשולחן כרגע (למשל שתי עמדות או שתי תקופות ביחד)</p>':''}<div class="hand">${M.h.map((c,i)=>{const live=myTurn&&S.ph==='turn',pl=typeof c==='number'||c==='B'?S.piles.some((x,k)=>legal(S.piles,S.blk,c,k)):true;return cardHTML(c,live&&pl?`data-card="${i}"`:'',i===sel?'pick':(live&&!pl?'dim':''))}).join('')}</div>`}
   h+=used();
   if(isHost&&!S.local)h+=`<p style="margin-top:16px"><button class="g" id="sk">דלג על התור (אם מישהו נתקע/יצא)</button> <button class="g" id="end">סיום משחק</button></p>`;
   else if(S.local)h+=`<p style="margin-top:16px"><button class="g" id="end">סיום משחק</button></p>`;
@@ -225,7 +230,7 @@ function bind(){
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on('#st',()=>doAct({k:'start',sec:+$('#sec').value,hs:+$('#hs').value,np:+$('#np').value}));
  on('#cp',()=>{const u=location.href.split('#')[0]+'#'+V.code;navigator.clipboard&&navigator.clipboard.writeText(u).then(()=>{$('#cp').textContent='הועתק ✔'},()=>{$('#cp').textContent=u})});
- document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{sel=+b.dataset.card;V.pile=null;const c=me().h[sel];if(S.blk>=0&&typeof c==='number')V.pile=S.blk;render()});
+ document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{sel=+b.dataset.card;V.pile=null;const c=me().h[sel];const ok=S.piles.map((x,i)=>i).filter(i=>legal(S.piles,S.blk,c,i));if(typeof c==='number'&&ok.length===1)V.pile=ok[0];render();const a=$('#an');if(a)a.focus();else window.scrollTo({top:0,behavior:'smooth'})});
  document.querySelectorAll('[data-pile]').forEach(b=>b.onclick=()=>{V.pile=+b.dataset.pile;render();const a=$('#an');a&&a.focus()});
  on('#cx',()=>{sel=null;V.pile=null;render()});
  on('#go',()=>{const v=$('#an').value;if(!S.local&&!v.trim()){$('#an').focus();$('#an').placeholder='קודם לכתוב שם של שחקן';return}const i=sel,p=V.pile;V.pile=null;doAct({k:'play',i,p,v})});
