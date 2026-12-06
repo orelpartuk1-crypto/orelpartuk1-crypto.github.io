@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פאס! גרסת ניסיון</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1f7a3d;--bg2:#22863f;--y:#ffd21f;--r:#ff4d4d;--ink:#14281b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:#fff;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;background:repeating-linear-gradient(0deg,var(--bg) 0 60px,var(--bg2) 60px 120px)}
+main{max-width:680px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:36px;line-height:1.05;margin:4px 0;font-weight:800}
+h2{font-size:20px;margin:14px 0 6px}
+p{margin:6px 0}.mut{opacity:.8;font-size:14px}
+button,input,select{font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:0}
+input,select{padding:0 12px;width:100%;background:#fff;color:var(--ink)}
+button{padding:0 16px;font-weight:600;cursor:pointer;background:#fff;color:var(--ink)}
+button.y{background:var(--y)}button.r{background:var(--r);color:#fff}button.g{background:#0b5c28;color:#fff;border:2px solid #fff;min-height:40px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 130px}
+.box{background:rgba(0,0,0,.22);border:2px solid rgba(255,255,255,.55);border-radius:18px;padding:14px;margin:12px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:rgba(0,0,0,.28);border-radius:999px;padding:3px 11px;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--y);color:var(--ink);font-weight:800}
+.table{border:3px solid rgba(255,255,255,.8);border-radius:20px;padding:14px 10px;margin:10px 0;background:rgba(0,0,0,.08)}
+.piles{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px}
+.card{background:#fff;color:var(--ink);border-radius:14px;min-height:118px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 0 rgba(0,0,0,.25);border-top:10px solid var(--t);text-align:start;font-weight:400;width:100%}
+.card b{font-size:clamp(15px,4.4vw,22px);line-height:1.15;font-weight:800}
+.card small{font-size:12px;opacity:.7}
+.card.blk{background:#333;color:#fff;border-top-color:#000}
+.card.pick{outline:4px solid var(--y);outline-offset:2px;transform:translateY(-4px)}
+.card.act{background:#2b2100;color:var(--y);border-top-color:var(--y)}
+button.card{cursor:pointer;min-height:118px}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.hand .card{min-height:96px}.hand .card b{font-size:15px}
+.bar{height:12px;background:rgba(0,0,0,.3);border-radius:9px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--y);width:100%}
+.big{font-size:22px;font-weight:800;line-height:1.25}
+.msg{background:var(--y);color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:600;margin:8px 0}
+.code{font-size:44px;font-weight:800;letter-spacing:6px;direction:ltr;display:inline-block}
+ol{padding-inline-start:20px;margin:6px 0}li{margin:3px 0}
+</style>
+</head>
+<body>
+<main id="app"><h1>פאס!</h1><p>טוען…</p></main>
+<script src="mqtt.min.js"></script>
+<script>
+{
+const CATS=[
+ ['מכבי תל אביב','club'],['מכבי חיפה','club'],['הפועל תל אביב','club'],['הפועל באר שבע','club'],['בית"ר ירושלים','club'],['הפועל חיפה','club'],['מכבי נתניה','club'],['בני סכנין','club'],['הפועל ירושלים','club'],['מ.ס. אשדוד','club'],['בני יהודה','club'],['הפועל פתח תקווה','club'],['מכבי פתח תקווה','club'],['עירוני קריית שמונה','club'],
+ ['שיחק בחו"ל','car'],['שיחק באחת מ-5 הליגות הגדולות','car'],['שחקן נבחרת ישראל','car'],['כבש שער בנבחרת','car'],['זר (לא ישראלי)','car'],['שיחק בליגת האלופות','car'],
+ ['זכה באליפות המדינה','win'],['זכה בגביע המדינה','win'],
+ ['שוער','pos'],['שחקן הגנה','pos'],['קשר','pos'],['חלוץ','pos'],
+ ['שיחק בשנות ה-90','era'],['שיחק בשנות ה-2000','era'],['שיחק בשנות ה-2010','era'],['פעיל היום בליגת העל','era']];
+const TYPE={club:['קבוצה','#e63946'],car:['קריירה','#1d6fe0'],win:['תואר','#e0a800'],pos:['עמדה','#7b3fe4'],era:['תקופה','#0a9b6a']};
+const ACT={B:['חסימה','מניחים על ערימה ו"מבטלים" אותה. עונים רק על השאר. הבא חייב להניח עליה'],S:['החלפת כיוון','הופך את סדר התורות'],Y:['כרטיס צהוב','הבא בתור מושך קלף ומפסיד תור'],R:['כרטיס אדום','הבא בתור מושך 3 קלפים ומפסיד תור'],E:['תוספת זמן','עוד 15 שניות לתור שלך']};
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').replace(/["'׳״\-\s]/g,'').toLowerCase();
+const rnd=n=>Math.floor(Math.random()*n);
+const ls={get:k=>{try{return localStorage.getItem('pas2_'+k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem('pas2_'+k,v)}catch(e){}}};
+
+// ---------- engine (host / single screen) ----------
+const ACTBAG='BBBSSSYYYREEE';
+function draw(){return Math.random()<.15?ACTBAG[rnd(ACTBAG.length)]:rnd(CATS.length)}
+function drawCat(){return rnd(CATS.length)}
+function startPiles(n){let p;do{p=[];while(p.length<n){const c=drawCat();if(!p.includes(c))p.push(c)}}while(!okPiles(p));return p}
+function okPiles(p){const t=p.map(c=>CATS[c][1]);return t.every((x,i)=>x==='club'||t.indexOf(x)===i)&&t.filter(x=>x==='club').length<3}
+const nm=(S,i)=>S.pl[i]?S.pl[i].nm:'?';
+const nxt=(S,i)=>((i+S.dir)%S.pl.length+S.pl.length)%S.pl.length;
+function give(S,i,k){for(let j=0;j<k;j++)S.pl[i].h.push(draw())}
+function turn(S,i){S.t=i;S.ph='turn';S.dl=Date.now()+S.sec*1000;S.pend=null;S.vt={}}
+function nextTurn(S){let i=nxt(S,S.t);if(S.skip){S.skip=0;i=nxt(S,i)}turn(S,i)}
+function won(S){const p=S.pl[S.t];if(!p.h.length){S.ph='over';S.win=p.nm;return true}return false}
+function blank(host,local){return{ph:'lobby',pl:[],host,local,sec:30,hs:8,np:3,t:0,dir:1,piles:[0,1,2],blk:-1,used:[],vt:{},msg:'',dl:0,pend:null,skip:0}}
+function act(S,pid,a){
+ const me=S.pl.findIndex(x=>x.id===pid), P=S.pl[S.t], active=P&&P.id===pid;
+ if(a.k==='start'&&(S.ph==='lobby'||S.ph==='over')&&pid===S.host&&S.pl.length>=2){
+  S.sec=+a.sec||S.sec;S.hs=+a.hs||S.hs;S.np=+a.np||S.np;S.pl.forEach(x=>{x.h=[];for(let j=0;j<S.hs;j++)x.h.push(draw())});
+  S.piles=startPiles(S.np);S.blk=-1;S.dir=1;S.used=[];S.skip=0;S.msg='';turn(S,rnd(S.pl.length));return}
+ if(a.k==='skip'&&pid===S.host&&S.ph==='turn'){S.msg='המנהל דילג על '+P.nm;nextTurn(S);return}
+ if(S.ph==='turn'&&active){
+  if(a.k==='pass'){give(S,S.t,1);S.msg=P.nm+' לא מצא/ה שחקן ומשך/ה קלף';nextTurn(S);return}
+  if(a.k==='play'){
+   const i=a.i|0,c=P.h[i];if(c===undefined)return;
+   if(typeof c==='number'||c==='B'){
+    const p=a.p|0;if(p<0||p>=S.piles.length)return;if(S.blk>=0&&p!==S.blk)return;if(c==='B'&&S.blk>=0)return;
+    P.h.splice(i,1);
+    if(c==='B'){S.blk=p}else{S.piles[p]=c;if(p===S.blk)S.blk=-1}
+    const v=String(a.v||'').trim().slice(0,30);
+    if(v&&S.used.some(u=>norm(u)===norm(v))){give(S,S.t,2);S.msg='"'+v+'" כבר נאמר במשחק. '+P.nm+' מושך/ת 2';nextTurn(S);return}
+    S.pend={ans:v};S.ph='judge';S.vt={};S.dl=Date.now()+30000;S.msg='';return}
+   P.h.splice(i,1);
+   if(c==='E'){S.dl+=15000;S.msg=P.nm+' לקח/ה תוספת זמן';return}
+   if(c==='S'){S.dir*=-1;S.msg=P.nm+' הפך/ה את הכיוון'}
+   if(c==='Y'||c==='R'){const j=nxt(S,S.t),k=c==='Y'?1:3;give(S,j,k);S.skip=1;S.msg=P.nm+' נתן/ה '+(c==='Y'?'צהוב':'אדום')+' ל'+nm(S,j)+': מושך/ת '+k+' ומפסיד/ה תור'}
+   if(!won(S))nextTurn(S);return}}
+ if(S.ph==='judge'){
+  if(a.k==='verdict'&&(S.local||pid===S.host)){resolve(S,!!a.v);return}
+  if(a.k==='vote'&&me>=0&&!active){S.vt[pid]=a.v?1:0;if(S.pl.every(x=>x.id===P.id||x.id in S.vt))resolve(S)}}}
+function resolve(S,f){
+ let y=0,n=0;for(const k in S.vt)S.vt[k]?y++:n++;const ok=f===undefined?y>=n:f, P=S.pl[S.t];
+ if(ok){if(S.pend.ans){S.used.unshift(S.pend.ans);S.used=S.used.slice(0,15)}S.msg=P.nm+' צדק/ה'+(S.pend.ans?' עם "'+S.pend.ans+'"':'');if(won(S))return}
+ else{give(S,S.t,2);S.msg='התשובה של '+P.nm+' נפסלה: מושך/ת 2'}
+ nextTurn(S)}
+function tick(S){
+ if(S.ph==='turn'&&Date.now()>S.dl){give(S,S.t,1);S.msg='נגמר הזמן ל'+nm(S,S.t)+': מושך/ת קלף';nextTurn(S);return true}
+ if(S.ph==='judge'&&Date.now()>S.dl){resolve(S);return true}return false}
+
+// ---------- networking: public MQTT broker, no accounts ----------
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+let cli=null, base='', myId='', S=null, V={mode:'home'}, aN=0, seen={}, sel=null;
+function connectBroker(k=0){return new Promise((res,rej)=>{
+ if(typeof mqtt==='undefined')return rej('lib');if(k>=BROKERS.length)return rej('none');
+ const c=mqtt.connect(BROKERS[k],{clientId:'pas_'+Math.random().toString(36).slice(2,10),connectTimeout:6000,reconnectPeriod:2000,keepalive:30,clean:true});
+ let done=false;const t=setTimeout(()=>{if(!done){done=true;c.end(true);connectBroker(k+1).then(res,rej)}},7000);
+ c.on('connect',()=>{if(!done){done=true;clearTimeout(t);res(c)}});})}
+function push(){if(cli&&S&&!S.local&&S.host===myId)cli.publish(base+'/s',JSON.stringify(S),{retain:true,qos:1})}
+function send(a){aN++;cli.publish(base+'/a',JSON.stringify(Object.assign({id:myId,n:aN},a)),{qos:1})}
+async function online(create){
+ const name=$('#nm').value.trim().slice(0,14), rs=$('#rs');
+ if(!name){$('#nm').focus();$('#nm').placeholder='קודם שם 🙂';return}
+ ls.set('nm',name);
+ const code=create?String(10000+rnd(90000)):$('#cd').value.trim();
+ if(!/^\d{5}$/.test(code)){rs.textContent='קוד חדר הוא 5 ספרות';return}
+ rs.textContent='מתחבר…';
+ try{cli=await connectBroker()}catch(e){rs.textContent='לא הצלחתי להתחבר לשרת. בדקו אינטרנט ונסו שוב.';return}
+ myId=ls.get('id_'+code)||Math.random().toString(36).slice(2,10);ls.set('id_'+code,myId);
+ base='pasgame-il/v2/'+code;V={mode:'online',code,name};try{history.replaceState(null,'','#'+code)}catch(e){}
+ cli.on('message',(topic,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}
+  if(topic===base+'/s'){if(m.host===myId&&S&&S.host===myId)return;if(m.host===myId&&!S){S=m;cli.subscribe(base+'/a');render();return}if(m.host!==myId){S=m;const P=S.pl[S.t];if(!(P&&P.id===myId&&S.ph==='turn')){sel=null;V.pile=null}render()}}
+  else if(topic===base+'/a'&&S&&S.host===myId){if(!m.id||(seen[m.id]||0)>=m.n)return;seen[m.id]=m.n;
+   if(m.k==='join'){const p=S.pl.find(x=>x.id===m.id);if(p)p.nm=String(m.nm||p.nm).slice(0,14);else if(S.pl.length<8){const h=[];if(S.ph!=='lobby')for(let j=0;j<S.hs;j++)h.push(draw());S.pl.push({id:m.id,nm:String(m.nm||'?').slice(0,14),h})}}
+   else act(S,m.id,m);push();render()}});
+ if(create){S=blank(myId,false);S.pl.push({id:myId,nm:name,h:[]});cli.subscribe(base+'/a');push()}
+ else{cli.subscribe(base+'/s');const j=()=>send({k:'join',nm:name});j();setTimeout(j,1500);cli.on('connect',j)}
+ render()}
+function doAct(a){
+ if(S.local){act(S,a.k==='start'?S.host:S.pl[S.t].id,a);sel=null;render();return}
+ sel=null;if(S.host===myId){act(S,myId,a);push();render()}else{send(a);if(a.k==='vote')V.voted=S.dl;render()}}
+setInterval(()=>{if(!S)return;if((S.local||S.host===myId)&&tick(S)){push();render();return}const tb=$('#tb');if(tb){const tot=S.ph==='judge'?30000:S.sec*1000,l=Math.max(0,S.dl-Date.now());tb.style.width=Math.min(100,100*l/tot)+'%';tb.style.background=l<5000?'var(--r)':'var(--y)'}},250);
+
+// ---------- views ----------
+function cardHTML(c,attrs,extra){
+ if(typeof c==='number'){const[t,ty]=CATS[c];return`<${attrs?'button':'div'} class="card ${extra||''}" style="--t:${TYPE[ty][1]}" ${attrs||''}><small>${TYPE[ty][0]}</small><b>${esc(t)}</b></${attrs?'button':'div'}>`}
+ return`<${attrs?'button':'div'} class="card act ${extra||''}" ${attrs||''}><small>קלף פעולה</small><b>${ACT[c][0]}</b></${attrs?'button':'div'}>`}
+function pilesHTML(click){return`<div class="table"><div class="piles" style="--n:${S.piles.length}">${S.piles.map((c,i)=>{
+ const can=click&&(S.blk<0||i===S.blk)&&!(sel!==null&&me().h[sel]==='B'&&S.blk>=0);
+ if(i===S.blk)return`<${can?'button':'div'} class="card blk" ${can?`data-pile="${i}"`:''}><small>חסום</small><b>אין קטגוריה</b></${can?'button':'div'}>`;
+ return cardHTML(c,can?`data-pile="${i}"`:'')}).join('')}</div><div class="bar"><i id="tb"></i></div></div>`}
+function me(){return S.local?S.pl[S.t]:S.pl.find(x=>x.id===myId)}
+function scores(){return`<div class="chips">${S.pl.map((x,i)=>`<span class="chip ${i===S.t&&S.ph!=='lobby'?'on':''}">${esc(x.nm)} · ${x.h.length} קלפים${!S.local&&x.id===myId?' (את/ה)':''}</span>`).join('')}<span class="chip">כיוון ${S.dir>0?'⟵':'⟶'}</span></div>`}
+function used(){return S.used.length?`<p class="mut">כבר נאמרו: ${S.used.map(esc).join(' · ')}</p>`:''}
+function render(){
+ if(V.mode==='home')return home();
+ if(!S){app.innerHTML=`<h1>פאס!</h1><div class="box"><p class="big">מתחבר לחדר ${esc(V.code)}…</p><p class="mut">אם זה לוקח יותר מכמה שניות: בדקו שהקוד נכון ושמי שפתח את החדר עדיין בעמוד.</p><button id="bk">חזרה</button></div>`;$('#bk').onclick=()=>location.reload();return}
+ const isHost=S.local||S.host===myId, P=S.pl[S.t], M=me(), myTurn=S.local||(P&&P.id===myId);
+ let h=`<div class="row" style="justify-content:space-between"><h1 style="flex:0 1 auto">פאס!</h1>${S.local?'':`<span class="chip" style="flex:0 0 auto">חדר <b dir="ltr">${esc(V.code)}</b></span>`}</div>`;
+ if(S.ph==='lobby'){
+  if(!S.local)h+=`<div class="box"><p>קוד החדר:</p><span class="code">${esc(V.code)}</span><p class="mut">החברים פותחים את אותו קישור, כותבים שם ואת הקוד. אפשר גם לשלוח להם את הקישור של הדף הזה, הקוד כבר בתוכו.</p><button class="g" id="cp">העתקת קישור לחדר</button></div>`;
+  h+=`<h2>שחקנים (${S.pl.length})</h2><div class="chips">${S.pl.map(x=>`<span class="chip">${esc(x.nm)}</span>`).join('')}</div>`;
+  h+=isHost?settings()+`<button class="y" id="st" ${S.pl.length<2?'disabled':''} style="width:100%;margin-top:10px">${S.pl.length<2?'מחכים לעוד שחקן…':'יאללה, מתחילים!'}</button>`:`<div class="box">מחכים שמי שפתח את החדר ילחץ "מתחילים"…</div>`;
+  h+=rules();
+ }else if(S.ph==='over'){
+  h+=scores()+`<div class="box" style="text-align:center"><p class="big">🏆 ${esc(S.win)} נפטר/ה מכל הקלפים וניצח/ה!</p></div>`+used();
+  h+=isHost?settings()+`<button class="y" id="st" style="width:100%;margin-top:10px">משחק חוזר</button>`:'<p>מחכים למשחק חוזר…</p>';
+ }else{
+  h+=scores()+(S.msg?`<div class="msg">${esc(S.msg)}</div>`:'');
+  const pickingPile=S.ph==='turn'&&myTurn&&sel!==null&&(typeof M.h[sel]==='number'||M.h[sel]==='B');
+  h+=pilesHTML(pickingPile);
+  if(S.ph==='turn'){
+   if(myTurn){
+    h+=`<p class="big">${S.local?esc(P.nm)+', ':''}התור שלך!</p>`;
+    if(sel===null)h+=`<p>1. בחר/י קלף מהיד. ${S.blk>=0?'<b>יש ערימה חסומה: חייבים להניח עליה.</b>':''}</p>`;
+    else if(typeof M.h[sel]==='number'||M.h[sel]==='B'){
+     if(V.pile===undefined||V.pile===null)h+=`<p>2. לחץ/י על הערימה במרכז שעליה תניח/י את הקלף.</p>`;
+     else h+=`<p>3. תן/י שם של שחקן שמתאים ל${S.blk>=0&&M.h[sel]!=='B'&&V.pile!==S.blk?'':''}כל הקלפים שיהיו במרכז:</p><p class="mut">במרכז יהיו: ${preview().map(esc).join(' + ')}</p>
+      <div class="row"><input id="an" maxlength="30" placeholder="שם השחקן (אפשר גם להגיד בקול)" autocomplete="off"></div>
+      <div class="row" style="margin-top:8px"><button class="y" id="go">מניח/ה ועונה!</button></div>`}
+    else h+=`<p>${ACT[M.h[sel]][1]}</p><button class="y" id="ac">הפעלת ${ACT[M.h[sel]][0]}</button>`;
+    h+=`<div class="row" style="margin-top:8px">${sel!==null?'<button class="g" id="cx">ביטול בחירה</button>':''}<button class="r" id="ps">אין לי שחקן, מושך/ת קלף</button></div>`;
+   }else h+=`<p class="big">${esc(P.nm)} חושב/ת… ⏱</p>`;
+  }else if(S.ph==='judge'){
+   h+=`<p class="mut">${esc(P.nm)} הניח/ה קלף וענה/תה:</p><p class="big">${esc(S.pend.ans?'"'+S.pend.ans+'"':'(התשובה נאמרה בקול)')}</p>`;
+   if(S.local)h+=`<p>השולחן מחליט: זה שחקן אמיתי שמתאים לכל הקלפים במרכז?</p><div class="row"><button class="y" data-vd="1">✔ מאושר</button><button class="r" data-vd="0">✖ פסול (מושך 2)</button></div>`;
+   else{const vs=S.pl.filter(x=>x.id!==P.id),d=vs.filter(x=>x.id in S.vt).length;
+    if(myTurn)h+=`<p>מחכים שהחברים יאשרו… (${d}/${vs.length})</p>`;
+    else if(myId in S.vt||V.voted===S.dl)h+=`<p>הצבעת. (${d}/${vs.length})</p>`;
+    else h+=`<p>זה שחקן אמיתי שמתאים לכל הקלפים במרכז?</p><div class="row"><button class="y" data-vt="1">✔ מאשר/ת</button><button class="r" data-vt="0">✖ פסול</button></div>`;
+    if(isHost)h+=`<p class="mut" style="margin-top:10px">מנהל החדר: <button class="g" data-vd="1">אשר עכשיו</button> <button class="g" data-vd="0">פסול עכשיו</button></p>`}}
+  if(M&&!(S.local&&S.ph!=='turn')){h+=`<h2>היד שלך (${M.h.length})</h2><div class="hand">${M.h.map((c,i)=>cardHTML(c,myTurn&&S.ph==='turn'?`data-card="${i}"`:'',i===sel?'pick':'')).join('')}</div>`}
+  h+=used();
+  if(isHost&&!S.local)h+=`<p style="margin-top:16px"><button class="g" id="sk">דלג על התור (אם מישהו נתקע/יצא)</button> <button class="g" id="end">סיום משחק</button></p>`;
+  else if(S.local)h+=`<p style="margin-top:16px"><button class="g" id="end">סיום משחק</button></p>`;
+ }
+ const keep=$('#an')?$('#an').value:'';app.innerHTML=h;if($('#an')){$('#an').value=keep;}bind();
+}
+function preview(){const M=me(),c=M.h[sel],p=S.piles.slice();let blk=S.blk;if(c==='B')blk=V.pile;else{p[V.pile]=c;if(V.pile===blk)blk=-1}return p.filter((x,i)=>i!==blk).map(x=>CATS[x][0])}
+function settings(){const o=(id,lab,arr,v)=>`<label>${lab}<select id="${id}">${arr.map(n=>`<option ${n===v?'selected':''}>${n}</option>`).join('')}</select></label>`;
+ return`<div class="row" style="margin-top:10px">${o('np','קלפים במרכז',[2,3],S.np)}${o('hs','קלפים ביד',[5,6,7,8,10],S.hs)}${o('sec','שניות לתור',[15,20,30,45,60],S.sec)}</div>`}
+function rules(){return`<div class="box"><h2 style="margin-top:0">החוקים בקצרה</h2><ol>
+<li>כל שחקן מקבל 8 קלפים ביד. במרכז 3 ערימות, בכל אחת קלף קטגוריה גלוי.</li>
+<li>בתורך: מניחים קלף מהיד על אחת הערימות (הוא מכסה את מה שהיה שם), ואז אומרים שם של שחקן שמתאים <b>לכל</b> הקלפים שבמרכז.</li>
+<li>השאר מאשרים או פוסלים. אין לך שחקן או נגמר הזמן: מושכים קלף 1. תשובה פסולה או שחקן שכבר נאמר: מושכים 2.</li>
+<li>קלפי פעולה: חסימה (מבטל ערימה), החלפת כיוון, צהוב (הבא מושך 1 ומפסיד תור), אדום (מושך 3 ומפסיד תור), תוספת זמן.</li>
+<li>הראשון שנפטר מכל הקלפים מנצח.</li></ol></div>`}
+function home(){
+ const hc=(location.hash.match(/^#(\d{5})$/)||[])[1]||'';
+ app.innerHTML=`<h1>פאס!</h1><p>משחק קלפי הקטגוריות של הכדורגל הישראלי. גרסת ניסיון לבדיקת החוקים.</p>
+ <div class="box"><h2 style="margin-top:0">כל אחד בטלפון שלו</h2>
+ <label>השם שלך<input id="nm" maxlength="14" placeholder="למשל: אוראל" value="${esc(ls.get('nm'))}"></label>
+ ${hc?'':'<div class="row" style="margin-top:10px"><button class="y" id="mk">פתיחת חדר חדש</button></div>'}
+ <div class="row" style="margin-top:10px"><input id="cd" inputmode="numeric" maxlength="5" placeholder="קוד חדר (5 ספרות)" value="${esc(hc)}" dir="ltr"><button class="${hc?'y':''}" id="jn">הצטרפות לחדר</button></div>
+ <p class="mut" id="rs"></p></div>
+ <div class="box"><h2 style="margin-top:0">כולם על מסך אחד</h2><p class="mut">מחשב אחד באמצע השולחן. שמות מופרדים בפסיק.</p>
+ <input id="ln" placeholder="אוראל, דני, יוסי"><div class="row" style="margin-top:10px"><button class="y" id="lc">התחלה על מסך אחד</button></div></div>`+rules();
+ if($('#mk'))$('#mk').onclick=()=>online(true);$('#jn').onclick=()=>online(false);
+ $('#lc').onclick=()=>{const ns=$('#ln').value.split(/[,،]/).map(s=>s.trim()).filter(Boolean).slice(0,8);if(ns.length<2){$('#ln').placeholder='צריך לפחות 2 שמות';$('#ln').focus();return}
+  S=blank('L0',true);S.pl=ns.map((n,i)=>({id:'L'+i,nm:n.slice(0,14),h:[]}));V={mode:'local'};render()};
+}
+function bind(){
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('#st',()=>doAct({k:'start',sec:+$('#sec').value,hs:+$('#hs').value,np:+$('#np').value}));
+ on('#cp',()=>{const u=location.href.split('#')[0]+'#'+V.code;navigator.clipboard&&navigator.clipboard.writeText(u).then(()=>{$('#cp').textContent='הועתק ✔'},()=>{$('#cp').textContent=u})});
+ document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{sel=+b.dataset.card;V.pile=null;const c=me().h[sel];if(S.blk>=0&&typeof c==='number')V.pile=S.blk;render()});
+ document.querySelectorAll('[data-pile]').forEach(b=>b.onclick=()=>{V.pile=+b.dataset.pile;render();const a=$('#an');a&&a.focus()});
+ on('#cx',()=>{sel=null;V.pile=null;render()});
+ on('#go',()=>{const v=$('#an').value;const i=sel,p=V.pile;V.pile=null;doAct({k:'play',i,p,v})});
+ const an=$('#an');if(an)an.onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+ on('#ac',()=>{const i=sel;doAct({k:'play',i})});
+ on('#ps',()=>doAct({k:'pass'}));
+ on('#sk',()=>doAct({k:'skip'}));
+ on('#end',()=>{S.ph='lobby';S.msg='';push();render()});
+ document.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>doAct({k:'vote',v:b.dataset.vt==='1'}));
+ document.querySelectorAll('[data-vd]').forEach(b=>b.onclick=()=>doAct({k:'verdict',v:b.dataset.vd==='1'}));
+}
+render();
+}
+</script>
+</body>
+</html>
