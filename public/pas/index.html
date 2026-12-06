@@ -177,7 +177,7 @@ function render(){
     else if(typeof M.h[sel]==='number'||M.h[sel]==='B'){
      if(V.pile===undefined||V.pile===null)h+=`<p>2. לחץ/י על הערימה במרכז שעליה תניח/י את הקלף.</p>`;
      else h+=`<p>3. תן/י שם של שחקן שמתאים ל${S.blk>=0&&M.h[sel]!=='B'&&V.pile!==S.blk?'':''}כל הקלפים שיהיו במרכז:</p><p class="mut">במרכז יהיו: ${preview().map(esc).join(' + ')}</p>
-      <div class="row"><input id="an" maxlength="30" placeholder="שם השחקן (אפשר גם להגיד בקול)" autocomplete="off"></div>
+      <div class="row"><input id="an" maxlength="30" placeholder="${S.local?'שם השחקן (או פשוט להגיד בקול)':'כתוב/כתבי כאן את שם השחקן'}" autocomplete="off"></div>
       <div class="row" style="margin-top:8px"><button class="y" id="go">מניח/ה ועונה!</button></div>`}
     else h+=`<p>${ACT[M.h[sel]][1]}</p><button class="y" id="ac">הפעלת ${ACT[M.h[sel]][0]}</button>`;
     h+=`<div class="row" style="margin-top:8px">${sel!==null?'<button class="g" id="cx">ביטול בחירה</button>':''}<button class="r" id="ps">אין לי שחקן, מושך/ת קלף</button></div>`;
@@ -227,7 +227,7 @@ function bind(){
  document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{sel=+b.dataset.card;V.pile=null;const c=me().h[sel];if(S.blk>=0&&typeof c==='number')V.pile=S.blk;render()});
  document.querySelectorAll('[data-pile]').forEach(b=>b.onclick=()=>{V.pile=+b.dataset.pile;render();const a=$('#an');a&&a.focus()});
  on('#cx',()=>{sel=null;V.pile=null;render()});
- on('#go',()=>{const v=$('#an').value;const i=sel,p=V.pile;V.pile=null;doAct({k:'play',i,p,v})});
+ on('#go',()=>{const v=$('#an').value;if(!S.local&&!v.trim()){$('#an').focus();$('#an').placeholder='קודם לכתוב שם של שחקן';return}const i=sel,p=V.pile;V.pile=null;doAct({k:'play',i,p,v})});
  const an=$('#an');if(an)an.onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
  on('#ac',()=>{const i=sel;doAct({k:'play',i})});
  on('#ps',()=>doAct({k:'pass'}));
