@@ -40,7 +40,8 @@ label{display:block;margin:8px 0}
 <script>
 (()=>{
 // ---------------- data ----------------
-const DBKEY='pas_solo_db_v5';
+const DBKEY='pas_solo_db_v6';
+const HTA_DERBY="שייע פייגנבוים|יחזקאל חזום|משה סיני|רחביה רוזנבוים|שלמה ספוז'ניקוב|דניאל דניאלי|גדעון טיש|עומר דמארי|ג'ורג' בורבה|גילי לנדאו|שימון גרשון|מהראן לאלה|עומרי אלטמן|איצ'ה מנחם|סלים טועמה|פאביו ג'וניור|וואליד באדיר|מיקי בן שטרית|דאגלס דה סילבה|דני ילובסקי|דני בורסוק|שבתאי לוי|נמרוד דרייפוס|שגיב אליהו|עופר שטרית|סרגיי קלשנקו|איבזיטו אוגבונה|דימיטאר טלקיסקי|איתי שכטר|ערן זהבי|שי אבוטבול|אושר דוידה|יעקב אקהויז|אילן בכר|סמואל יבואה|סתיו טוריאל|וינסנט אניימה|קוסטל לזר|אסי טובי|ביוואן פרנסמן|יוסי מדר|ניסים אביטן|כפיר אודי|אליניב ברדה|יהושע זילברשטיין|אשר בלוט|פליקס שלי|פנחס יהודיוף|חיים גלזר|מיכאל מיכאלוב|חיים פרנקו|רפעת טורק|יעקב רחמינוביץ'|אמיר ליברמן|אלי כהן|שלום אביטן|בני רובין|דב רמלר|דוד הרשליקוביץ|דוד שרביט|קז'ימיש מוסקאל|אלון אופיר|סרגיי פוגודין|גיורגי דרסיליה|סבסטיאן סימרוטיץ'|רון נחמן|גאבור מרטון|רונן חרזי|אישטוואן פישונט|מילאן אוסטרץ|גאבור הלמאי|יעקב הלל|פיני בלילי|בן לוז|רומן וסילוק|כפיר אדרי|חאבייר פאאס|יוסי אבוקסיס|טל חן|רוי קורין|בן שהר|מריו פצ'אלקה|אלרואי כהן|טל בן חיים|אפואלה אדל|אוראל דגני|גילי ורמוט|ארון שוינפלד|עמנואל בואטנג|בן ביטון|אליאן רוחנא|טל ארצ'ל|חיים בכר|עמרי אפק|יוסי שבחון|איליה יבוריאן|אסי דומב|ברוך דגו|איאד אבו עביד|אחמד עאבד|יובל פילוס|תמיר לינהרט|רועי אלקוקין|דניאל דאפה".split('|');
 const CLUBQ={MTA:'Q223728',MH:'Q2129100',HTA:'Q206585',BEI:'Q223727',HBS:'Q986529',NET:'Q426513',HH:'Q455991',MPT:'Q49711',HPT:'Q1130537',BY:'Q737714',ASD:'Q1138191',SAK:'Q1130570',KSH:'Q907321',HJ:'Q2259417',HKS:'Q761583',TIB:'Q2912223',HRG:'Q1344306'};
 const Q2C=Object.fromEntries(Object.entries(CLUBQ).map(([k,v])=>[v,k]));
 const CITY={Q223728:'TA',Q206585:'TA',Q737714:'TA',Q2616129:'TA',Q2502185:'TA',Q773362:'TA',Q2129100:'HF',Q455991:'HF',Q49711:'PT',Q1130537:'PT',Q223727:'JR',Q2259417:'JR',Q388401:'RG',Q1344306:'RG'};
@@ -117,7 +118,13 @@ async function buildDB(prog){
   const het2p={};P.forEach(p=>{const t=INFO[p]?.het;if(t)het2p[t]=p});const XW={};
   try{const w=(await wapi('he.wikipedia.org','action=parse&prop=wikitext&page='+encodeURIComponent('ליגת העל בכדורגל'))).parse?.wikitext?.['*']||'';const i=w.indexOf('==מלכי השערים של ליגת העל לפי עונות');if(i>0){const tb=w.slice(i,w.indexOf('\n==',i+10));XW.TOPSC=[...tb.matchAll(/\[\[([^\]|#]+)/g)].map(m=>het2p[m[1].trim()]).filter(Boolean)}}catch(e){}
   try{const T=new Set();for(const ph of ['"כקפטן"','"לקפטן"','"סרט הקפטן"','"קפטן הקבוצה"','"קפטן הנבחרת"','"קפטן מכבי"','"קפטן הפועל"','"קפטן בית"']){let off=0;while(off!==undefined&&off<3000){const r=await wapi('he.wikipedia.org','action=query&list=search&srlimit=500&srnamespace=0&srprop=&sroffset='+off+'&srsearch='+encodeURIComponent('hastemplate:"אישיות כדורגל" '+ph));(r.query?.search||[]).forEach(x=>T.add(x.title));off=r.continue?.sroffset}}XW.CAPT=[...T].map(t=>het2p[t]).filter(Boolean)}catch(e){}
-  window._xw={TOPSC:XW.TOPSC?.length,CAPT:XW.CAPT?.length};
+  try{const mq=async(where,fields)=>{let out=[],off=0;for(;;){let r={};for(let t=0;t<3;t++){try{r=await (await fetch('https://www.maccabipedia.co.il/api.php?format=json&origin=*&action=cargoquery&tables=Games_Events,Football_Games&join_on=Games_Events.Date=Football_Games.Date&limit=500&offset='+off+'&fields='+fields+'&where='+encodeURIComponent(where))).json();break}catch(e){}}const x=(r.cargoquery||[]).map(y=>y.title);out.push(...x);if(x.length<500||off>20000)break;off+=500}return out};
+    const nm={};P.forEach(p=>{const o=INFO[p]||{};[o.he,HEN[p],o.het].forEach(n=>{if(n){const k=norm(String(n).replace(/\s*\(.*\)$/,''));if(k&&!nm[k])nm[k]=p}})});const look=n=>nm[norm(String(n).replace(/&quot;/g,'"').replace(/\s*\(.*\)$/,''))];
+    const dg=await mq("Games_Events.EventType=3 AND Games_Events.SubType<>33 AND Football_Games.Opponent='הפועל תל אביב'","Games_Events.PlayerName=p");
+    XW.DGOAL=[...dg.map(x=>x.p),...HTA_DERBY].map(look).filter(Boolean);
+    const cp=await mq("Games_Events.EventType=9","Games_Events.PlayerName=p");XW.CAPT=[...(XW.CAPT||[]),...cp.map(x=>look(x.p)).filter(Boolean)];
+  }catch(e){}
+  window._xw={TOPSC:new Set(XW.TOPSC).size,CAPT:new Set(XW.CAPT).size,DGOAL:new Set(XW.DGOAL).size};
   IBM.forEach(r=>M.push(r));
   prog('מחשב קטגוריות…',97);
   const S={},add=(k,p)=>{(S[k]=S[k]||new Set()).add(p)};
@@ -178,7 +185,7 @@ const CARDS=[
 ['FOR','זר','for',3,1],['FOR_AF','זר מאפריקה','for',1,1],['FOR_SA','זר מדרום אמריקה','for',1,1],['FOR_EE','זר ממזרח אירופה','for',1,1],
 ['GK','שוער','pos',2,1],['DF','שחקן הגנה','pos',3],['MF','קשר','pos',3],['FW','חלוץ','pos',3],
 ['PRE2000','שיחק לפני שנות ה-2000','era',2],['BORN2000','נולד ב-2000 ומעלה','era',2,1],
-['CHAMP','זכה באליפות','win',4],['CAPT','היה קפטן','story',2],['CUP','זכה בגביע המדינה','win',4],
+['CHAMP','זכה באליפות','win',4],['CAPT','היה קפטן','story',2],['DGOAL','כבש בדרבי','story',2],['CUP','זכה בגביע המדינה','win',4],
 ['DERBY','שיחק ב-2 קבוצות מאותה עיר','story',4],['UCL','שיחק בשלב הבתים של ליגת האלופות','story',2,1],
 ['WC','שיחק במונדיאל','story',3,0,1],['USA','לגיונר בארה"ב','abr',1,0,1],['BEL','לגיונר בבלגיה','abr',1,0,1],['CYP','לגיונר בקפריסין','abr',1,0,1],['ROU','לגיונר ברומניה','abr',1,0,1],['C_HKS','הפועל כפר סבא','club',1,0,1],['ONECLUB','שיחק רק בקבוצה ישראלית אחת','story',2,0,1],['FOR_BRA','זר מברזיל','for',1,0,1],['FOR_NGA','זר מניגריה','for',1,0,1],['TOPSC','היה מלך שערי הליגה','win',1,0,1]];
 const CD=Object.fromEntries(CARDS.map(c=>[c[0],{k:c[0],l:c[1],t:c[2],n:c[3],p2:!!c[4],x:!!c[5]}]));
