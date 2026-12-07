@@ -40,7 +40,7 @@ label{display:block;margin:8px 0}
 <script>
 (()=>{
 // ---------------- data ----------------
-const DBKEY='pas_solo_db_v2';
+const DBKEY='pas_solo_db_v3';
 const CLUBQ={MTA:'Q223728',MH:'Q2129100',HTA:'Q206585',BEI:'Q223727',HBS:'Q986529',NET:'Q426513',HH:'Q455991',MPT:'Q49711',HPT:'Q1130537',BY:'Q737714',ASD:'Q1138191',SAK:'Q1130570',KSH:'Q907321',HJ:'Q2259417',HKS:'Q761583',TIB:'Q2912223',HRG:'Q1344306'};
 const Q2C=Object.fromEntries(Object.entries(CLUBQ).map(([k,v])=>[v,k]));
 const CITY={Q223728:'TA',Q206585:'TA',Q737714:'TA',Q2616129:'TA',Q2502185:'TA',Q773362:'TA',Q2129100:'HF',Q455991:'HF',Q49711:'PT',Q1130537:'PT',Q223727:'JR',Q2259417:'JR',Q388401:'RG',Q1344306:'RG'};
@@ -66,9 +66,9 @@ async function buildDB(prog){
   const run=async b=>{const v=b.map(x=>'wd:'+x).join(' ');
     const m=await sparql(`SELECT ?p ?t ?cc ?s ?e WHERE { VALUES ?p {${v}} ?p p:P54 ?st . ?st ps:P54 ?t . OPTIONAL{?t wdt:P17 ?cc} OPTIONAL{?st pq:P580 ?sd} OPTIONAL{?st pq:P582 ?ed} BIND(YEAR(?sd) AS ?s) BIND(YEAR(?ed) AS ?e) }`);
     m.forEach(r=>M.push([qid(r.p),qid(r.t),qid(r.cc),yr(r.s),yr(r.e)]));prog('טוען קבוצות…',Math.min(80,5+75*(++done)/tot));
-    const f=await sparql(`SELECT ?p (GROUP_CONCAT(DISTINCT ?n;separator=" ") AS ?ns) (GROUP_CONCAT(DISTINCT ?pos;separator=" ") AS ?ps) (GROUP_CONCAT(DISTINCT ?ev;separator=" ") AS ?evs) (SAMPLE(?b) AS ?by) (SAMPLE(?sl) AS ?sls) (SAMPLE(?he) AS ?hes) (SAMPLE(?en) AS ?ens) WHERE { VALUES ?p {${v}} OPTIONAL{?p wdt:P27 ?n} OPTIONAL{?p wdt:P413 ?pos} OPTIONAL{?p wdt:P1344 ?ev} OPTIONAL{?p wdt:P569 ?bd BIND(YEAR(?bd) AS ?b)} OPTIONAL{?p wikibase:sitelinks ?sl} OPTIONAL{?p rdfs:label ?he FILTER(lang(?he)="he")} OPTIONAL{?p rdfs:label ?en FILTER(lang(?en)="en")} } GROUP BY ?p`);
+    const f=await sparql(`SELECT ?p (GROUP_CONCAT(DISTINCT ?n;separator=" ") AS ?ns) (GROUP_CONCAT(DISTINCT ?pos;separator=" ") AS ?ps) (GROUP_CONCAT(DISTINCT ?ev;separator=" ") AS ?evs) (SAMPLE(?b) AS ?by) (SAMPLE(?sl) AS ?sls) (SAMPLE(?he) AS ?hes) (SAMPLE(?en) AS ?ens) (SAMPLE(?enT) AS ?ent) WHERE { VALUES ?p {${v}} OPTIONAL{?p wdt:P27 ?n} OPTIONAL{?p wdt:P413 ?pos} OPTIONAL{?p wdt:P1344 ?ev} OPTIONAL{?p wdt:P569 ?bd BIND(YEAR(?bd) AS ?b)} OPTIONAL{?p wikibase:sitelinks ?sl} OPTIONAL{?p rdfs:label ?he FILTER(lang(?he)="he")} OPTIONAL{?p rdfs:label ?en FILTER(lang(?en)="en")} OPTIONAL{?art schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?enT} } GROUP BY ?p`);
     const ids=s=>(s&&s.value?s.value.split(' ').filter(Boolean).map(u=>u.split('/').pop()):[]);
-    f.forEach(r=>{INFO[qid(r.p)]={n:ids(r.ns),pos:ids(r.ps),ev:ids(r.evs),b:yr(r.by),sl:yr(r.sls)||0,he:r.hes?r.hes.value:'',en:r.ens?r.ens.value:'',al:[]}});prog('טוען פרטים…',Math.min(80,5+75*(++done)/tot));};
+    f.forEach(r=>{INFO[qid(r.p)]={n:ids(r.ns),pos:ids(r.ps),ev:ids(r.evs),b:yr(r.by),sl:yr(r.sls)||0,he:r.hes?r.hes.value:'',en:r.ens?r.ens.value:'',ent:r.ent?r.ent.value:'',al:[]}});prog('טוען פרטים…',Math.min(80,5+75*(++done)/tot));};
   let qi=0;await Promise.all([0,1,2,3,4].map(async()=>{while(qi<B.length){const b=B[qi++];await run(b)}}));
   prog('קורא קטגוריות מוויקיפדיה…',80);
   const WP={},HEN={},SQD={};
@@ -91,6 +91,18 @@ async function buildDB(prog){
   const B2=[];for(let i=0;i<extra.length;i+=150)B2.push(extra.slice(i,i+150));
   prog('משלים שחקנים חדשים…',92);
   let qj=0;await Promise.all([0,1,2,3].map(async()=>{while(qj<B2.length){await run(B2[qj++])}}));
+  prog('קורא שנים בכל קבוצה מכרטיסי השחקנים…',93);
+  const T2C={};Object.entries(CLUBQ).forEach(([k,q])=>{const t=ent[q]?.sitelinks?.enwiki?.title;if(t)T2C[t]=q});
+  Object.assign(T2C,{'Maccabi Haifa':'Q2129100','Maccabi Tel Aviv':'Q223728','Hapoel Tel Aviv':'Q206585','Beitar Jerusalem':'Q223727',"Hapoel Be'er Sheva":'Q986529'});
+  const IBM=[],ibOpen={};const withT=P.filter(p=>INFO[p]&&INFO[p].ent);const TB=[];for(let i=0;i<withT.length;i+=50)TB.push(withT.slice(i,i+50));
+  const t2p={};withT.forEach(p=>t2p[INFO[p].ent]=p);
+  let ti=0,td=0;await Promise.all([0,1,2,3].map(async()=>{while(ti<TB.length){const b=TB[ti++];const r=await wapi('en.wikipedia.org','action=query&prop=revisions&rvprop=content&rvslots=main&rvsection=0&redirects=1&titles='+encodeURIComponent(b.map(p=>INFO[p].ent).join('|')));
+    const norm2={};(r.query?.normalized||[]).concat(r.query?.redirects||[]).forEach(x=>norm2[x.to]=x.from);
+    Object.values(r.query?.pages||{}).forEach(pg=>{const w=pg.revisions?.[0]?.slots?.main?.['*']||'';const p=t2p[pg.title]||t2p[norm2[pg.title]]||t2p[norm2[norm2[pg.title]]];if(!p||!w)return;
+      const yrs={},cls={};for(const m of w.matchAll(/\|\s*(years|clubs)(\d+)\s*=\s*([^\n|]*(?:\[\[[^\]]*\]\][^\n|]*)*)/g)){(m[1]==='years'?yrs:cls)[m[2]]=m[3]}
+      for(const n in cls){const lk=(cls[n].match(/\[\[([^\]|#]+)/)||[])[1];const q=lk&&T2C[lk.trim()];if(!q)continue;const y=(yrs[n]||'').match(/(\d{4})\s*(?:[–\-]\s*(\d{4})?)?/);if(!y)continue;const s=+y[1];const ys=(yrs[n]||'').replace(/<[^>]*>|\{\{[^}]*\}\}|&nbsp;/g,'').trim();const open=!y[2]&&/\d{4}\s*[–\-]\s*$/.test(ys);const e=y[2]?+y[2]:(open?null:s);IBM.push([p,q,'Q801',s,e]);if(open&&s>=2015)(ibOpen[p]=ibOpen[p]||new Set()).add(Q2C[q])}});
+    prog('קורא שנים בכל קבוצה מכרטיסי השחקנים…',93+4*(++td)/TB.length)}}));
+  IBM.forEach(r=>M.push(r));
   prog('מחשב קטגוריות…',97);
   const S={},add=(k,p)=>{(S[k]=S[k]||new Set()).add(p)};
   const isr=p=>(INFO[p]?.n||[]).includes('Q801');
@@ -107,7 +119,7 @@ async function buildDB(prog){
     if(cc==='Q801'&&!nat&&((s&&s<2000)||(e&&e<2000)))add('PRE2000',p);
   });
   Object.entries(WP).forEach(([k,x])=>x.forEach(p=>add(k,p)));
-  if(Object.keys(SQD).length>100){for(const p in cur)delete cur[p];Object.entries(SQD).forEach(([p,x])=>{cur[p]=new Set(x);add('ACTIVE',p)})}
+  if(Object.keys(SQD).length>100){for(const p in cur)delete cur[p];Object.entries(SQD).forEach(([p,x])=>{cur[p]=new Set(x);add('ACTIVE',p)})}Object.entries(ibOpen).forEach(([p,x])=>{cur[p]=new Set([...(cur[p]||[]),...x]);add('ACTIVE',p)});
   const CITYK={TA:['C_MTA','C_HTA','C_BY'],HF:['C_MH','C_HH'],PT:['C_MPT','C_HPT'],JR:['C_BEI','C_HJ']};
   P.forEach(p=>{if(Object.values(CITYK).some(ks=>ks.filter(k=>S[k]&&S[k].has(p)).length>=2))add('DERBY',p)});
   const inSeason=(s,e,Y)=>s&&s<=Y-1&&(e?e>=Y:s>=Y-8);
