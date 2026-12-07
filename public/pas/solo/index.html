@@ -66,10 +66,10 @@ async function buildDB(prog){
   const run=async b=>{const v=b.map(x=>'wd:'+x).join(' ');
     const m=await sparql(`SELECT ?p ?t ?cc ?s ?e WHERE { VALUES ?p {${v}} ?p p:P54 ?st . ?st ps:P54 ?t . OPTIONAL{?t wdt:P17 ?cc} OPTIONAL{?st pq:P580 ?sd} OPTIONAL{?st pq:P582 ?ed} BIND(YEAR(?sd) AS ?s) BIND(YEAR(?ed) AS ?e) }`);
     m.forEach(r=>M.push([qid(r.p),qid(r.t),qid(r.cc),yr(r.s),yr(r.e)]));prog('טוען קבוצות…',5+90*(++done)/tot);
-    const f=await sparql(`SELECT ?p (GROUP_CONCAT(DISTINCT ?n;separator=" ") AS ?ns) (GROUP_CONCAT(DISTINCT ?pos;separator=" ") AS ?ps) (GROUP_CONCAT(DISTINCT ?ev;separator=" ") AS ?evs) (SAMPLE(?b) AS ?by) (SAMPLE(?sl) AS ?sls) (SAMPLE(?he) AS ?hes) (SAMPLE(?en) AS ?ens) (GROUP_CONCAT(DISTINCT ?al;separator="|") AS ?als) WHERE { VALUES ?p {${v}} OPTIONAL{?p wdt:P27 ?n} OPTIONAL{?p wdt:P413 ?pos} OPTIONAL{?p wdt:P1344 ?ev} OPTIONAL{?p wdt:P569 ?bd BIND(YEAR(?bd) AS ?b)} OPTIONAL{?p wikibase:sitelinks ?sl} OPTIONAL{?p rdfs:label ?he FILTER(lang(?he)="he")} OPTIONAL{?p rdfs:label ?en FILTER(lang(?en)="en")} OPTIONAL{?p skos:altLabel ?al FILTER(lang(?al)="he")} } GROUP BY ?p`);
+    const f=await sparql(`SELECT ?p (GROUP_CONCAT(DISTINCT ?n;separator=" ") AS ?ns) (GROUP_CONCAT(DISTINCT ?pos;separator=" ") AS ?ps) (GROUP_CONCAT(DISTINCT ?ev;separator=" ") AS ?evs) (SAMPLE(?b) AS ?by) (SAMPLE(?sl) AS ?sls) (SAMPLE(?he) AS ?hes) (SAMPLE(?en) AS ?ens) WHERE { VALUES ?p {${v}} OPTIONAL{?p wdt:P27 ?n} OPTIONAL{?p wdt:P413 ?pos} OPTIONAL{?p wdt:P1344 ?ev} OPTIONAL{?p wdt:P569 ?bd BIND(YEAR(?bd) AS ?b)} OPTIONAL{?p wikibase:sitelinks ?sl} OPTIONAL{?p rdfs:label ?he FILTER(lang(?he)="he")} OPTIONAL{?p rdfs:label ?en FILTER(lang(?en)="en")} } GROUP BY ?p`);
     const ids=s=>(s&&s.value?s.value.split(' ').filter(Boolean).map(u=>u.split('/').pop()):[]);
-    f.forEach(r=>{INFO[qid(r.p)]={n:ids(r.ns),pos:ids(r.ps),ev:ids(r.evs),b:yr(r.by),sl:yr(r.sls)||0,he:r.hes?r.hes.value:'',en:r.ens?r.ens.value:'',al:r.als&&r.als.value?r.als.value.split('|').slice(0,4):[]}});prog('טוען פרטים…',5+90*(++done)/tot);};
-  for(let i=0;i<B.length;i+=3)await Promise.all(B.slice(i,i+3).map(run));
+    f.forEach(r=>{INFO[qid(r.p)]={n:ids(r.ns),pos:ids(r.ps),ev:ids(r.evs),b:yr(r.by),sl:yr(r.sls)||0,he:r.hes?r.hes.value:'',en:r.ens?r.ens.value:'',al:[]}});prog('טוען פרטים…',5+90*(++done)/tot);};
+  let qi=0;await Promise.all([0,1,2,3,4].map(async()=>{while(qi<B.length){const b=B[qi++];await run(b)}}));
   prog('מחשב קטגוריות…',97);
   const S={},add=(k,p)=>{(S[k]=S[k]||new Set()).add(p)};
   const isr=p=>(INFO[p]?.n||[]).includes('Q801');
@@ -286,7 +286,7 @@ function bind(){const me=G.pl[0];
 }
 // ---------- boot ----------
 async function boot(){let db=null;try{db=JSON.parse(localStorage.getItem(DBKEY)||'null')}catch(e){}
-  if(!db){app.innerHTML=`<h1>פאס! נגד המחשב</h1><div class="box"><p>טוען בפעם הראשונה את מאגר השחקנים מוויקידאטה. זה לוקח כדקה, ואחר כך נשמר בטלפון.</p><div class="bar"><i id="pb" style="width:2%"></i></div><p class="mut" id="pt">מתחיל…</p></div>`;
+  if(!db){app.innerHTML=`<h1>פאס! נגד המחשב</h1><div class="box"><p>טוען בפעם הראשונה את מאגר השחקנים מוויקידאטה. זה לוקח 1 עד 3 דקות, ואחר כך נשמר בטלפון.</p><div class="bar"><i id="pb" style="width:2%"></i></div><p class="mut" id="pt">מתחיל…</p></div>`;
     try{db=await buildDB((t,p)=>{$('#pt').textContent=t;$('#pb').style.width=p+'%'})}catch(e){app.innerHTML=`<h1>פאס!</h1><div class="msg">לא הצלחתי לטעון את המאגר מוויקידאטה. בדוק חיבור ונסה שוב.</div><button onclick="location.reload()">נסה שוב</button>`;return}}
   loadDB(db);home()}
 boot();
