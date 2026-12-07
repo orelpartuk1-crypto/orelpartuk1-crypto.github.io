@@ -66,9 +66,9 @@ async function buildDB(prog){
   const run=async b=>{const v=b.map(x=>'wd:'+x).join(' ');
     const m=await sparql(`SELECT ?p ?t ?cc ?s ?e WHERE { VALUES ?p {${v}} ?p p:P54 ?st . ?st ps:P54 ?t . OPTIONAL{?t wdt:P17 ?cc} OPTIONAL{?st pq:P580 ?sd} OPTIONAL{?st pq:P582 ?ed} BIND(YEAR(?sd) AS ?s) BIND(YEAR(?ed) AS ?e) }`);
     m.forEach(r=>M.push([qid(r.p),qid(r.t),qid(r.cc),yr(r.s),yr(r.e)]));prog('טוען קבוצות…',Math.min(80,5+75*(++done)/tot));
-    const f=await sparql(`SELECT ?p (GROUP_CONCAT(DISTINCT ?n;separator=" ") AS ?ns) (GROUP_CONCAT(DISTINCT ?pos;separator=" ") AS ?ps) (GROUP_CONCAT(DISTINCT ?ev;separator=" ") AS ?evs) (SAMPLE(?b) AS ?by) (SAMPLE(?sl) AS ?sls) (SAMPLE(?he) AS ?hes) (SAMPLE(?en) AS ?ens) (SAMPLE(?enT) AS ?ent) WHERE { VALUES ?p {${v}} OPTIONAL{?p wdt:P27 ?n} OPTIONAL{?p wdt:P413 ?pos} OPTIONAL{?p wdt:P1344 ?ev} OPTIONAL{?p wdt:P569 ?bd BIND(YEAR(?bd) AS ?b)} OPTIONAL{?p wikibase:sitelinks ?sl} OPTIONAL{?p rdfs:label ?he FILTER(lang(?he)="he")} OPTIONAL{?p rdfs:label ?en FILTER(lang(?en)="en")} OPTIONAL{?art schema:about ?p; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?enT} } GROUP BY ?p`);
+    const f=await sparql(`SELECT ?p (GROUP_CONCAT(DISTINCT ?n;separator=" ") AS ?ns) (GROUP_CONCAT(DISTINCT ?pos;separator=" ") AS ?ps) (GROUP_CONCAT(DISTINCT ?ev;separator=" ") AS ?evs) (SAMPLE(?b) AS ?by) (SAMPLE(?sl) AS ?sls) (SAMPLE(?he) AS ?hes) (SAMPLE(?en) AS ?ens) WHERE { VALUES ?p {${v}} OPTIONAL{?p wdt:P27 ?n} OPTIONAL{?p wdt:P413 ?pos} OPTIONAL{?p wdt:P1344 ?ev} OPTIONAL{?p wdt:P569 ?bd BIND(YEAR(?bd) AS ?b)} OPTIONAL{?p wikibase:sitelinks ?sl} OPTIONAL{?p rdfs:label ?he FILTER(lang(?he)="he")} OPTIONAL{?p rdfs:label ?en FILTER(lang(?en)="en")} } GROUP BY ?p`);
     const ids=s=>(s&&s.value?s.value.split(' ').filter(Boolean).map(u=>u.split('/').pop()):[]);
-    f.forEach(r=>{INFO[qid(r.p)]={n:ids(r.ns),pos:ids(r.ps),ev:ids(r.evs),b:yr(r.by),sl:yr(r.sls)||0,he:r.hes?r.hes.value:'',en:r.ens?r.ens.value:'',ent:r.ent?r.ent.value:'',al:[]}});prog('טוען פרטים…',Math.min(80,5+75*(++done)/tot));};
+    f.forEach(r=>{INFO[qid(r.p)]={n:ids(r.ns),pos:ids(r.ps),ev:ids(r.evs),b:yr(r.by),sl:yr(r.sls)||0,he:r.hes?r.hes.value:'',en:r.ens?r.ens.value:'',al:[]}});prog('טוען פרטים…',Math.min(80,5+75*(++done)/tot));};
   let qi=0;await Promise.all([0,1,2,3,4].map(async()=>{while(qi<B.length){const b=B[qi++];await run(b)}}));
   prog('קורא קטגוריות מוויקיפדיה…',80);
   const WP={},HEN={},SQD={};
@@ -92,6 +92,7 @@ async function buildDB(prog){
   prog('משלים שחקנים חדשים…',92);
   let qj=0;await Promise.all([0,1,2,3].map(async()=>{while(qj<B2.length){await run(B2[qj++])}}));
   prog('קורא שנים בכל קבוצה מכרטיסי השחקנים…',93);
+  const SB=[];for(let i=0;i<P.length;i+=50)SB.push(P.slice(i,i+50));let si=0;await Promise.all([0,1,2,3,4,5].map(async()=>{while(si<SB.length){const b=SB[si++];const r=await wapi('www.wikidata.org','action=wbgetentities&props=sitelinks&sitefilter=enwiki&ids='+b.join('|'));Object.entries(r.entities||{}).forEach(([q,e])=>{const t=e.sitelinks?.enwiki?.title;if(t&&INFO[q])INFO[q].ent=t})}}));
   const T2C={};Object.entries(CLUBQ).forEach(([k,q])=>{const t=ent[q]?.sitelinks?.enwiki?.title;if(t)T2C[t]=q});
   Object.assign(T2C,{'Maccabi Haifa':'Q2129100','Maccabi Tel Aviv':'Q223728','Hapoel Tel Aviv':'Q206585','Beitar Jerusalem':'Q223727',"Hapoel Be'er Sheva":'Q986529'});
   const IBM=[],ibOpen={};const withT=P.filter(p=>INFO[p]&&INFO[p].ent);const TB=[];for(let i=0;i<withT.length;i+=50)TB.push(withT.slice(i,i+50));
