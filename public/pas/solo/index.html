@@ -40,7 +40,7 @@ label{display:block;margin:8px 0}
 <script>
 (()=>{
 // ---------------- data ----------------
-const DBKEY='pas_solo_db_v4';
+const DBKEY='pas_solo_db_v5';
 const CLUBQ={MTA:'Q223728',MH:'Q2129100',HTA:'Q206585',BEI:'Q223727',HBS:'Q986529',NET:'Q426513',HH:'Q455991',MPT:'Q49711',HPT:'Q1130537',BY:'Q737714',ASD:'Q1138191',SAK:'Q1130570',KSH:'Q907321',HJ:'Q2259417',HKS:'Q761583',TIB:'Q2912223',HRG:'Q1344306'};
 const Q2C=Object.fromEntries(Object.entries(CLUBQ).map(([k,v])=>[v,k]));
 const CITY={Q223728:'TA',Q206585:'TA',Q737714:'TA',Q2616129:'TA',Q2502185:'TA',Q773362:'TA',Q2129100:'HF',Q455991:'HF',Q49711:'PT',Q1130537:'PT',Q223727:'JR',Q2259417:'JR',Q388401:'RG',Q1344306:'RG'};
@@ -113,6 +113,11 @@ async function buildDB(prog){
       cl.forEach((c,n)=>{const lk=(c.match(/\[\[([^\]|#]+)/)||[])[1];const q=lk&&H2C[lk.trim()];if(!q)return;const ys=(yr[n]||'').replace(/<[^>]*>|\{\{[^}]*\}\}|&nbsp;|'''/g,'').trim();const y=ys.match(/(\d{4})\s*(?:[–\-]\s*(\d{4})?)?/);if(!y)return;const s=+y[1];const open=!y[2]&&/\d{4}\s*[–\-]\s*$/.test(ys);const e=y[2]?+y[2]:(open?null:s);IBM.push([p,q,'Q801',s,e]);if(open&&s>=2015)(ibOpen[p]=ibOpen[p]||new Set()).add(Q2C[q])})});
     prog('קורא שנים מכרטיסי השחקנים בעברית…',97+2*(++hd)/HB.length)}}));
   window._heIB={players:withH.length,rows:IBM.filter(r=>withH.includes(r[0])).length};
+  prog('מלכי שערים וקפטנים מוויקיפדיה…',99);
+  const het2p={};P.forEach(p=>{const t=INFO[p]?.het;if(t)het2p[t]=p});const XW={};
+  try{const w=(await wapi('he.wikipedia.org','action=parse&prop=wikitext&page='+encodeURIComponent('ליגת העל בכדורגל'))).parse?.wikitext?.['*']||'';const i=w.indexOf('==מלכי השערים של ליגת העל לפי עונות');if(i>0){const tb=w.slice(i,w.indexOf('\n==',i+10));XW.TOPSC=[...tb.matchAll(/\[\[([^\]|#]+)/g)].map(m=>het2p[m[1].trim()]).filter(Boolean)}}catch(e){}
+  try{const T=new Set();for(const ph of ['"כקפטן"','"לקפטן"','"סרט הקפטן"','"קפטן הקבוצה"','"קפטן הנבחרת"','"קפטן מכבי"','"קפטן הפועל"','"קפטן בית"']){let off=0;while(off!==undefined&&off<3000){const r=await wapi('he.wikipedia.org','action=query&list=search&srlimit=500&srnamespace=0&srprop=&sroffset='+off+'&srsearch='+encodeURIComponent('hastemplate:"אישיות כדורגל" '+ph));(r.query?.search||[]).forEach(x=>T.add(x.title));off=r.continue?.sroffset}}XW.CAPT=[...T].map(t=>het2p[t]).filter(Boolean)}catch(e){}
+  window._xw={TOPSC:XW.TOPSC?.length,CAPT:XW.CAPT?.length};
   IBM.forEach(r=>M.push(r));
   prog('מחשב קטגוריות…',97);
   const S={},add=(k,p)=>{(S[k]=S[k]||new Set()).add(p)};
@@ -130,6 +135,7 @@ async function buildDB(prog){
     if(cc==='Q801'&&!nat&&((s&&s<2000)||(e&&e<2000)))add('PRE2000',p);
   });
   Object.entries(WP).forEach(([k,x])=>x.forEach(p=>add(k,p)));
+  Object.entries(XW).forEach(([k,x])=>x.forEach(p=>add(k,p)));
   if(Object.keys(SQD).length>100){for(const p in cur)delete cur[p];Object.entries(SQD).forEach(([p,x])=>{cur[p]=new Set(x);add('ACTIVE',p)})}Object.entries(ibOpen).forEach(([p,x])=>{cur[p]=new Set([...(cur[p]||[]),...x]);add('ACTIVE',p)});
   const CITYK={TA:['C_MTA','C_HTA','C_BY'],HF:['C_MH','C_HH'],PT:['C_MPT','C_HPT'],JR:['C_BEI','C_HJ']};
   P.forEach(p=>{if(Object.values(CITYK).some(ks=>ks.filter(k=>S[k]&&S[k].has(p)).length>=2))add('DERBY',p)});
@@ -172,9 +178,9 @@ const CARDS=[
 ['FOR','זר','for',3,1],['FOR_AF','זר מאפריקה','for',1,1],['FOR_SA','זר מדרום אמריקה','for',1,1],['FOR_EE','זר ממזרח אירופה','for',1,1],
 ['GK','שוער','pos',2,1],['DF','שחקן הגנה','pos',3],['MF','קשר','pos',3],['FW','חלוץ','pos',3],
 ['PRE2000','שיחק לפני שנות ה-2000','era',2],['BORN2000','נולד ב-2000 ומעלה','era',2,1],
-['CHAMP','זכה באליפות','win',4],['CUP','זכה בגביע המדינה','win',4],
+['CHAMP','זכה באליפות','win',4],['CAPT','היה קפטן','story',2],['CUP','זכה בגביע המדינה','win',4],
 ['DERBY','שיחק ב-2 קבוצות מאותה עיר','story',4],['UCL','שיחק בשלב הבתים של ליגת האלופות','story',2,1],
-['WC','שיחק במונדיאל','story',3,0,1],['USA','לגיונר בארה"ב','abr',1,0,1],['BEL','לגיונר בבלגיה','abr',1,0,1],['CYP','לגיונר בקפריסין','abr',1,0,1],['ROU','לגיונר ברומניה','abr',1,0,1],['C_HKS','הפועל כפר סבא','club',1,0,1],['ONECLUB','שיחק רק בקבוצה ישראלית אחת','story',2,0,1],['FOR_BRA','זר מברזיל','for',1,0,1],['FOR_NGA','זר מניגריה','for',1,0,1]];
+['WC','שיחק במונדיאל','story',3,0,1],['USA','לגיונר בארה"ב','abr',1,0,1],['BEL','לגיונר בבלגיה','abr',1,0,1],['CYP','לגיונר בקפריסין','abr',1,0,1],['ROU','לגיונר ברומניה','abr',1,0,1],['C_HKS','הפועל כפר סבא','club',1,0,1],['ONECLUB','שיחק רק בקבוצה ישראלית אחת','story',2,0,1],['FOR_BRA','זר מברזיל','for',1,0,1],['FOR_NGA','זר מניגריה','for',1,0,1],['TOPSC','היה מלך שערי הליגה','win',1,0,1]];
 const CD=Object.fromEntries(CARDS.map(c=>[c[0],{k:c[0],l:c[1],t:c[2],n:c[3],p2:!!c[4],x:!!c[5]}]));
 const ACTS={'#CANCEL':['ביטול','מבטל עונש שמופנה אליך. נשמר ביד ומופעל אוטומטית.'],'#PENALTY':['פנדל','דו-קרב עם יריב על השולחן: עונים לסירוגין עד 5. מי שנתקע לוקח 3.'],'#ALL2':['כולם 2','כל יריב צריך להגיד 2 שחקנים לשולחן. על כל שם חסר לוקח קלף.'],'#SNEAKY':['ערמומי','מניחים יחד איתו קלף קטגוריה על ערימה, ויריב שבחרת חייב לענות על הצירוף החדש. נכשל? לוקח 2.']};
 const TCOL={club:'#e63946',now:'#e76f51',nt:'#1d6fe0',abr:'#3a86ff',for:'#8338ec',pos:'#7b3fe4',era:'#0a9b6a',win:'#e0a800',story:'#ff006e'};
