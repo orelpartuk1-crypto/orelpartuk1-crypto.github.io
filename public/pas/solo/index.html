@@ -40,7 +40,7 @@ label{display:block;margin:8px 0}
 <script>
 (()=>{
 // ---------------- data ----------------
-const DBKEY='pas_solo_db_v3';
+const DBKEY='pas_solo_db_v4';
 const CLUBQ={MTA:'Q223728',MH:'Q2129100',HTA:'Q206585',BEI:'Q223727',HBS:'Q986529',NET:'Q426513',HH:'Q455991',MPT:'Q49711',HPT:'Q1130537',BY:'Q737714',ASD:'Q1138191',SAK:'Q1130570',KSH:'Q907321',HJ:'Q2259417',HKS:'Q761583',TIB:'Q2912223',HRG:'Q1344306'};
 const Q2C=Object.fromEntries(Object.entries(CLUBQ).map(([k,v])=>[v,k]));
 const CITY={Q223728:'TA',Q206585:'TA',Q737714:'TA',Q2616129:'TA',Q2502185:'TA',Q773362:'TA',Q2129100:'HF',Q455991:'HF',Q49711:'PT',Q1130537:'PT',Q223727:'JR',Q2259417:'JR',Q388401:'RG',Q1344306:'RG'};
@@ -92,7 +92,7 @@ async function buildDB(prog){
   prog('משלים שחקנים חדשים…',92);
   let qj=0;await Promise.all([0,1,2,3].map(async()=>{while(qj<B2.length){await run(B2[qj++])}}));
   prog('קורא שנים בכל קבוצה מכרטיסי השחקנים…',93);
-  const SB=[];for(let i=0;i<P.length;i+=50)SB.push(P.slice(i,i+50));let si=0;await Promise.all([0,1,2,3,4,5].map(async()=>{while(si<SB.length){const b=SB[si++];const r=await wapi('www.wikidata.org','action=wbgetentities&props=sitelinks&sitefilter=enwiki&ids='+b.join('|'));Object.entries(r.entities||{}).forEach(([q,e])=>{const t=e.sitelinks?.enwiki?.title;if(t&&INFO[q])INFO[q].ent=t})}}));
+  const SB=[];for(let i=0;i<P.length;i+=50)SB.push(P.slice(i,i+50));let si=0;await Promise.all([0,1,2,3,4,5].map(async()=>{while(si<SB.length){const b=SB[si++];const r=await wapi('www.wikidata.org','action=wbgetentities&props=sitelinks&sitefilter=enwiki|hewiki&ids='+b.join('|'));Object.entries(r.entities||{}).forEach(([q,e])=>{const t=e.sitelinks?.enwiki?.title,h=e.sitelinks?.hewiki?.title;if(t&&INFO[q])INFO[q].ent=t;if(h&&INFO[q])INFO[q].het=h})}}));
   const T2C={};Object.entries(CLUBQ).forEach(([k,q])=>{const t=ent[q]?.sitelinks?.enwiki?.title;if(t)T2C[t]=q});
   Object.assign(T2C,{'Maccabi Haifa':'Q2129100','Maccabi Tel Aviv':'Q223728','Hapoel Tel Aviv':'Q206585','Beitar Jerusalem':'Q223727',"Hapoel Be'er Sheva":'Q986529'});
   const IBM=[],ibOpen={};const withT=P.filter(p=>INFO[p]&&INFO[p].ent);const TB=[];for(let i=0;i<withT.length;i+=50)TB.push(withT.slice(i,i+50));
@@ -103,6 +103,16 @@ async function buildDB(prog){
       const yrs={},cls={};for(const m of w.matchAll(/\|\s*(years|clubs)(\d+)\s*=\s*([^\n|]*(?:\[\[[^\]]*\]\][^\n|]*)*)/g)){(m[1]==='years'?yrs:cls)[m[2]]=m[3]}
       for(const n in cls){const lk=(cls[n].match(/\[\[([^\]|#]+)/)||[])[1];const q=lk&&T2C[lk.trim()];if(!q)continue;const y=(yrs[n]||'').match(/(\d{4})\s*(?:[–\-]\s*(\d{4})?)?/);if(!y)continue;const s=+y[1];const ys=(yrs[n]||'').replace(/<[^>]*>|\{\{[^}]*\}\}|&nbsp;/g,'').trim();const open=!y[2]&&/\d{4}\s*[–\-]\s*$/.test(ys);const e=y[2]?+y[2]:(open?null:s);IBM.push([p,q,'Q801',s,e]);if(open&&s>=2015)(ibOpen[p]=ibOpen[p]||new Set()).add(Q2C[q])}});
     prog('קורא שנים בכל קבוצה מכרטיסי השחקנים…',93+4*(++td)/TB.length)}}));
+  const H2C={};Object.entries(CLUBQ).forEach(([k,q])=>{const t=ent[q]?.sitelinks?.hewiki?.title;if(t)H2C[t]=q});Object.assign(H2C,{'מכבי תל אביב':'Q223728','מכבי חיפה':'Q2129100','הפועל תל אביב':'Q206585','הפועל חיפה':'Q455991','מכבי פתח תקווה':'Q49711','הפועל פתח תקווה':'Q1130537','הפועל ירושלים':'Q2259417','מכבי עירוני אשדוד':'Q1138191','מ.ס. אשדוד':'Q1138191','הפועל רמת גן':'Q1344306','בית"ר ירושלים (כדורגל)':'Q223727','הפועל באר שבע (כדורגל)':'Q986529','מכבי נתניה (כדורגל)':'Q426513'});
+  const withH=P.filter(p=>INFO[p]&&!INFO[p].ent&&INFO[p].het);const HB=[];for(let i=0;i<withH.length;i+=50)HB.push(withH.slice(i,i+50));const h2p={};withH.forEach(p=>h2p[INFO[p].het]=p);
+  const hf=(w,k)=>{const m=w.match(new RegExp('\\|\\s*'+k+'\\s*=([\\s\\S]*?)\\n\\s*(?:\\||\\}\\})'));return m?m[1].split(/\{\{\s*ש\s*\}\}|<br\s*\/?>/):[]};
+  let hi=0,hd=0;await Promise.all([0,1,2,3].map(async()=>{while(hi<HB.length){const b=HB[hi++];const r=await wapi('he.wikipedia.org','action=query&prop=revisions&rvprop=content&rvslots=main&rvsection=0&redirects=1&titles='+encodeURIComponent(b.map(p=>INFO[p].het).join('|')));
+    const norm2={};(r.query?.normalized||[]).concat(r.query?.redirects||[]).forEach(x=>norm2[x.to]=x.from);
+    Object.values(r.query?.pages||{}).forEach(pg=>{const w=pg.revisions?.[0]?.slots?.main?.['*']||'';const p=h2p[pg.title]||h2p[norm2[pg.title]]||h2p[norm2[norm2[pg.title]]];if(!p||!w)return;
+      const yr=hf(w,'שנים כשחקן'),cl=hf(w,'מועדונים כשחקן');
+      cl.forEach((c,n)=>{const lk=(c.match(/\[\[([^\]|#]+)/)||[])[1];const q=lk&&H2C[lk.trim()];if(!q)return;const ys=(yr[n]||'').replace(/<[^>]*>|\{\{[^}]*\}\}|&nbsp;|'''/g,'').trim();const y=ys.match(/(\d{4})\s*(?:[–\-]\s*(\d{4})?)?/);if(!y)return;const s=+y[1];const open=!y[2]&&/\d{4}\s*[–\-]\s*$/.test(ys);const e=y[2]?+y[2]:(open?null:s);IBM.push([p,q,'Q801',s,e]);if(open&&s>=2015)(ibOpen[p]=ibOpen[p]||new Set()).add(Q2C[q])})});
+    prog('קורא שנים מכרטיסי השחקנים בעברית…',97+2*(++hd)/HB.length)}}));
+  window._heIB={players:withH.length,rows:IBM.filter(r=>withH.includes(r[0])).length};
   IBM.forEach(r=>M.push(r));
   prog('מחשב קטגוריות…',97);
   const S={},add=(k,p)=>{(S[k]=S[k]||new Set()).add(p)};
