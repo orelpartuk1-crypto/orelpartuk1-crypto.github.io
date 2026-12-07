@@ -40,7 +40,7 @@ label{display:block;margin:8px 0}
 <script>
 (()=>{
 // ---------------- data ----------------
-const DBKEY='pas_solo_db_v1';
+const DBKEY='pas_solo_db_v2';
 const CLUBQ={MTA:'Q223728',MH:'Q2129100',HTA:'Q206585',BEI:'Q223727',HBS:'Q986529',NET:'Q426513',HH:'Q455991',MPT:'Q49711',HPT:'Q1130537',BY:'Q737714',ASD:'Q1138191',SAK:'Q1130570',KSH:'Q907321',HJ:'Q2259417',HKS:'Q761583',TIB:'Q2912223',HRG:'Q1344306'};
 const Q2C=Object.fromEntries(Object.entries(CLUBQ).map(([k,v])=>[v,k]));
 const CITY={Q223728:'TA',Q206585:'TA',Q737714:'TA',Q2616129:'TA',Q2502185:'TA',Q773362:'TA',Q2129100:'HF',Q455991:'HF',Q49711:'PT',Q1130537:'PT',Q223727:'JR',Q2259417:'JR',Q388401:'RG',Q1344306:'RG'};
@@ -65,11 +65,32 @@ async function buildDB(prog){
   const M=[],INFO={};let done=0;const tot=B.length*2;
   const run=async b=>{const v=b.map(x=>'wd:'+x).join(' ');
     const m=await sparql(`SELECT ?p ?t ?cc ?s ?e WHERE { VALUES ?p {${v}} ?p p:P54 ?st . ?st ps:P54 ?t . OPTIONAL{?t wdt:P17 ?cc} OPTIONAL{?st pq:P580 ?sd} OPTIONAL{?st pq:P582 ?ed} BIND(YEAR(?sd) AS ?s) BIND(YEAR(?ed) AS ?e) }`);
-    m.forEach(r=>M.push([qid(r.p),qid(r.t),qid(r.cc),yr(r.s),yr(r.e)]));prog('טוען קבוצות…',5+90*(++done)/tot);
+    m.forEach(r=>M.push([qid(r.p),qid(r.t),qid(r.cc),yr(r.s),yr(r.e)]));prog('טוען קבוצות…',Math.min(80,5+75*(++done)/tot));
     const f=await sparql(`SELECT ?p (GROUP_CONCAT(DISTINCT ?n;separator=" ") AS ?ns) (GROUP_CONCAT(DISTINCT ?pos;separator=" ") AS ?ps) (GROUP_CONCAT(DISTINCT ?ev;separator=" ") AS ?evs) (SAMPLE(?b) AS ?by) (SAMPLE(?sl) AS ?sls) (SAMPLE(?he) AS ?hes) (SAMPLE(?en) AS ?ens) WHERE { VALUES ?p {${v}} OPTIONAL{?p wdt:P27 ?n} OPTIONAL{?p wdt:P413 ?pos} OPTIONAL{?p wdt:P1344 ?ev} OPTIONAL{?p wdt:P569 ?bd BIND(YEAR(?bd) AS ?b)} OPTIONAL{?p wikibase:sitelinks ?sl} OPTIONAL{?p rdfs:label ?he FILTER(lang(?he)="he")} OPTIONAL{?p rdfs:label ?en FILTER(lang(?en)="en")} } GROUP BY ?p`);
     const ids=s=>(s&&s.value?s.value.split(' ').filter(Boolean).map(u=>u.split('/').pop()):[]);
-    f.forEach(r=>{INFO[qid(r.p)]={n:ids(r.ns),pos:ids(r.ps),ev:ids(r.evs),b:yr(r.by),sl:yr(r.sls)||0,he:r.hes?r.hes.value:'',en:r.ens?r.ens.value:'',al:[]}});prog('טוען פרטים…',5+90*(++done)/tot);};
+    f.forEach(r=>{INFO[qid(r.p)]={n:ids(r.ns),pos:ids(r.ps),ev:ids(r.evs),b:yr(r.by),sl:yr(r.sls)||0,he:r.hes?r.hes.value:'',en:r.ens?r.ens.value:'',al:[]}});prog('טוען פרטים…',Math.min(80,5+75*(++done)/tot));};
   let qi=0;await Promise.all([0,1,2,3,4].map(async()=>{while(qi<B.length){const b=B[qi++];await run(b)}}));
+  prog('קורא קטגוריות מוויקיפדיה…',80);
+  const WP={},HEN={},SQD={};
+  const wapi=async(host,params)=>{for(let t=0;t<3;t++){try{const r=await fetch('https://'+host+'/w/api.php?format=json&origin=*&'+params);if(r.ok)return await r.json()}catch(e){}await new Promise(r=>setTimeout(r,1000))}return{}};
+  const teamQ=[...Object.values(CLUBQ),'Q191406','Q2277185'];
+  const ent=(await wapi('www.wikidata.org','action=wbgetentities&props=claims|sitelinks&ids='+teamQ.join('|'))).entities||{};
+  const catQ={};teamQ.forEach(q=>{const c=ent[q]?.claims?.P6112?.[0]?.mainsnak?.datavalue?.value?.id;if(c)catQ[q]=c});
+  const ce=(await wapi('www.wikidata.org','action=wbgetentities&props=sitelinks&ids='+Object.values(catQ).join('|'))).entities||{};
+  const catMembers=async(host,title)=>{const out=[];let cont='';for(let g=0;g<20;g++){const r=await wapi(host,'action=query&generator=categorymembers&gcmnamespace=0&gcmlimit=500&prop=pageprops&ppprop=wikibase_item&gcmtitle='+encodeURIComponent(title)+cont);Object.values(r.query?.pages||{}).forEach(x=>{if(x.pageprops?.wikibase_item)out.push([x.pageprops.wikibase_item,x.title])});if(!r.continue)break;cont='&gcmcontinue='+encodeURIComponent(r.continue.gcmcontinue)}return out};
+  const jobs=[];
+  for(const q of teamQ){const c=ce[catQ[q]]?.sitelinks||{};const key=q==='Q191406'?'NT':q==='Q2277185'?'U21':'C_'+Q2C[q];
+    if(c.hewiki)jobs.push(['he.wikipedia.org',c.hewiki.title,key,true]);if(c.enwiki)jobs.push(['en.wikipedia.org',c.enwiki.title,key,false])}
+  let ji=0,jd=0;await Promise.all([0,1,2,3].map(async()=>{while(ji<jobs.length){const [h,t,key,isHe]=jobs[ji++];const mem=await catMembers(h,t);mem.forEach(([q,title])=>{(WP[key]=WP[key]||new Set()).add(q);if(isHe)HEN[q]=title.replace(/\s*\(.*\)\s*$/,'')});prog('קורא קטגוריות מוויקיפדיה…',80+8*(++jd)/jobs.length)}}));
+  prog('קורא סגלים נוכחיים…',88);
+  const enT=Object.entries(CLUBQ).map(([k,q])=>[k,ent[q]?.sitelinks?.enwiki?.title]).filter(x=>x[1]);
+  await Promise.all(enT.map(async([k,t])=>{const r=await wapi('en.wikipedia.org','action=parse&prop=wikitext&page='+encodeURIComponent(t));const w=r.parse?.wikitext?.['*']||'';const names=[...w.matchAll(/\{\{\s*[Ff]s player[^}]*?name\s*=\s*\[\[([^\]|]+)/g)].map(m=>m[1].trim());if(names.length<12)return;
+    for(let i=0;i<names.length;i+=50){const r2=await wapi('en.wikipedia.org','action=query&redirects=1&prop=pageprops&ppprop=wikibase_item&titles='+encodeURIComponent(names.slice(i,i+50).join('|')));Object.values(r2.query?.pages||{}).forEach(x=>{const q=x.pageprops?.wikibase_item;if(q)(SQD[q]=SQD[q]||new Set()).add(k)})}}));
+  const known=new Set(P);const extra=[...new Set(Object.values(WP).flatMap(x=>[...x]).concat(Object.keys(SQD)))].filter(q=>!known.has(q));
+  extra.forEach(q=>P.push(q));
+  const B2=[];for(let i=0;i<extra.length;i+=150)B2.push(extra.slice(i,i+150));
+  prog('משלים שחקנים חדשים…',92);
+  let qj=0;await Promise.all([0,1,2,3].map(async()=>{while(qj<B2.length){await run(B2[qj++])}}));
   prog('מחשב קטגוריות…',97);
   const S={},add=(k,p)=>{(S[k]=S[k]||new Set()).add(p)};
   const isr=p=>(INFO[p]?.n||[]).includes('Q801');
@@ -85,6 +106,10 @@ async function buildDB(prog){
     if(!nat&&((s&&s>=2019&&!e)||(e&&e>=2026)))add('ACTIVE',p);
     if(cc==='Q801'&&!nat&&((s&&s<2000)||(e&&e<2000)))add('PRE2000',p);
   });
+  Object.entries(WP).forEach(([k,x])=>x.forEach(p=>add(k,p)));
+  if(Object.keys(SQD).length>100){for(const p in cur)delete cur[p];Object.entries(SQD).forEach(([p,x])=>{cur[p]=new Set(x);add('ACTIVE',p)})}
+  const CITYK={TA:['C_MTA','C_HTA','C_BY'],HF:['C_MH','C_HH'],PT:['C_MPT','C_HPT'],JR:['C_BEI','C_HJ']};
+  P.forEach(p=>{if(Object.values(CITYK).some(ks=>ks.filter(k=>S[k]&&S[k].has(p)).length>=2))add('DERBY',p)});
   const inSeason=(s,e,Y)=>s&&s<=Y-1&&(e?e>=Y:s>=Y-8);
   const title=(list,key)=>{const seen=new Set();list.forEach(([Y,n])=>{if(seen.has(Y))return;seen.add(Y);const q=NAMEQ[n];if(!q)return;(byClub[q]||[]).forEach(([p,s,e])=>{if(inSeason(s,e,Y))add(key,p)})})};
   title(CHAMP,'CHAMP');title(CUP,'CUP');
@@ -98,14 +123,20 @@ async function buildDB(prog){
     if(o.ev.some(x=>WCE.has(x)))add('WC',p);
   });
   const keys=Object.keys(S),ix=Object.fromEntries(keys.map((k,i)=>[k,i]));
-  const rows=P.filter(p=>INFO[p]&&(INFO[p].he||INFO[p].en)).map(p=>{const o=INFO[p];const cs=keys.filter(k=>S[k].has(p)).map(k=>ix[k]);return[o.he,o.en,o.sl+(S.ACTIVE&&S.ACTIVE.has(p)?8:0),cs,[...(cur[p]||[])],o.al]});
+  const rows=P.filter(p=>INFO[p]&&(INFO[p].he||INFO[p].en||HEN[p])).map(p=>{const o=INFO[p];o.he=o.he||HEN[p]||'';const cs=keys.filter(k=>S[k].has(p)).map(k=>ix[k]);return[o.he,o.en,o.sl+(S.ACTIVE&&S.ACTIVE.has(p)?8:0),cs,[...(cur[p]||[])],o.al]});
   const db={v:1,t:Date.now(),k:keys,p:rows};
   try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch(e){}
   return db;
 }
 let DB=null,PL=[];// PL: {he,en,fame,cats:Set,cur:Set,names:[]}
 const norm=s=>String(s||'').normalize('NFKD').replace(/[֑-ׇ̀-ͯ]/g,'').replace(/["'׳״`\-\.\s]/g,'').toLowerCase();
-function loadDB(db){DB=db;PL=db.p.map((r,i)=>{const cats=new Set(r[3].map(j=>db.k[j]));const names=[r[0],r[1],...(r[5]||[])].filter(Boolean);return{i,he:r[0],en:r[1],fame:r[2],cats,cur:new Set(r[4]),names,nn:names.map(norm)}});}
+const HEB={'ב':'B','ג':'G','ד':'D','ז':'Z','ט':'T','ת':'T','כ':'K','ך':'K','ק':'K','ל':'L','מ':'M','ם':'M','נ':'N','ן':'N','ס':'S','ש':'S','פ':'P','ף':'P','צ':'Z','ץ':'Z','ר':'R'};
+function phon(s){s=String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u0591-\u05C7]/g,'').replace(/\(.*?\)/g,'');
+  if(/[\u05d0-\u05ea]/.test(s)){s=s.replace(/ג['׳]/g,'J').replace(/[זצץ]['׳]/g,'Z');let o='';for(const ch of s){if(HEB[ch])o+=HEB[ch];else if(ch==='J'||ch==='Z')o+=ch}return o.replace(/(.)\1+/g,'$1')}
+  s=s.replace(/sch|sh/g,'S').replace(/tch|ch|tz|ts|zh/g,'Z').replace(/i[cć]h?\b/g,'iZ').replace(/kh/g,'').replace(/ph/g,'P').replace(/th/g,'T').replace(/ck/g,'K').replace(/c(?=[eiy])/g,'S').replace(/x/g,'KS');
+  const L={b:'B',v:'B',w:'B',p:'P',f:'P',k:'K',c:'K',q:'K',g:'G',j:'J',d:'D',t:'T',s:'S','ç':'S',z:'Z',l:'L',m:'M',n:'N',r:'R',S:'S',Z:'Z',P:'P',T:'T',K:'K'};
+  let o='';for(const ch of s)if(L[ch])o+=L[ch];return o.replace(/(.)\1+/g,'$1')}
+function loadDB(db){DB=db;PL=db.p.map((r,i)=>{const cats=new Set(r[3].map(j=>db.k[j]));const names=[r[0],r[1],...(r[5]||[])].filter(Boolean);return{i,he:r[0],en:r[1],fame:r[2],cats,cur:new Set(r[4]),names,nn:names.map(norm),ph:names.map(phon)}});}
 
 // ---------------- cards ----------------
 // [key,label,type,count,plus2,extreme]
@@ -208,7 +239,7 @@ function duel(a,b,cb){let turn=b,c={},k=0;const step=()=>{if(k>=10){log('הפנ�
 
 // ---------- human answer check ----------
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
-function findPlayer(s,t,pi){const n=norm(s);if(n.length<2)return{list:[]};let c=PL.filter(p=>p.nn.includes(n));if(!c.length)c=PL.filter(p=>p.nn.some(x=>x.length>3&&(x.endsWith(n)&&n.length>=3||x.startsWith(n)&&n.length>=4)));if(!c.length)c=PL.filter(p=>p.nn.some(x=>lev(x,n)<=(n.length>6?2:1)));
+function findPlayer(s,t,pi){const n=norm(s);if(n.length<2)return{list:[]};let c=PL.filter(p=>p.nn.includes(n));if(!c.length)c=PL.filter(p=>p.nn.some(x=>x.length>3&&(x.endsWith(n)&&n.length>=3||x.startsWith(n)&&n.length>=4)));if(!c.length)c=PL.filter(p=>p.nn.some(x=>lev(x,n)<=(n.length>6?2:1)));if(!c.length){const k=phon(s);if(k.length>=3){c=PL.filter(p=>p.ph.includes(k));if(!c.length)c=PL.filter(p=>p.ph.some(x=>x.length>=4&&lev(x,k)<=(k.length>=6?2:1)))}}
   const ok=c.filter(p=>validFor(p,t,pi));return{list:c,ok}}
 function judge(s,t,pi,onOk,onBad){const r=findPlayer(s,t,pi);
   if(r.ok&&r.ok.length){const p=r.ok.find(x=>!G.used.has(x.i));if(!p){G.ui={k:'used',s,onBad};return render()}useName(p);return onOk(nm(p))}
