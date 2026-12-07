@@ -340,7 +340,7 @@ function bind(){const me=G.pl[0];
 }
 // ---------- boot ----------
 async function boot(){let db=null;try{db=JSON.parse(localStorage.getItem(DBKEY)||'null')}catch(e){}
-  if(!db){app.innerHTML=`<h1>פאס! נגד המחשב</h1><div class="box"><p>טוען בפעם הראשונה את מאגר השחקנים מוויקידאטה. זה לוקח 1 עד 3 דקות, ואחר כך נשמר בטלפון.</p><div class="bar"><i id="pb" style="width:2%"></i></div><p class="mut" id="pt">מתחיל…</p></div>`;
+  if(!db){app.innerHTML=`<h1>פאס! נגד המחשב</h1><div class="box"><p>טוען בפעם הראשונה את מאגר השחקנים מוויקידאטה. זה לוקח כ-5 דקות, ואחר כך נשמר בטלפון.</p><div class="bar"><i id="pb" style="width:2%"></i></div><p class="mut" id="pt">מתחיל…</p></div>`;
     try{db=await buildDB((t,p)=>{$('#pt').textContent=t;$('#pb').style.width=p+'%'})}catch(e){app.innerHTML=`<h1>פאס!</h1><div class="msg">לא הצלחתי לטעון את המאגר מוויקידאטה. בדוק חיבור ונסה שוב.</div><button onclick="location.reload()">נסה שוב</button>`;return}}
   loadDB(db);home()}
 boot();
