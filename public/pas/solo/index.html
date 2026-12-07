@@ -40,7 +40,7 @@ label{display:block;margin:8px 0}
 <script>
 (()=>{
 // ---------------- data ----------------
-const DBKEY='pas_solo_db_v6';
+const DBKEY='pas_solo_db_v7';
 const HTA_DERBY="שייע פייגנבוים|יחזקאל חזום|משה סיני|רחביה רוזנבוים|שלמה ספוז'ניקוב|דניאל דניאלי|גדעון טיש|עומר דמארי|ג'ורג' בורבה|גילי לנדאו|שימון גרשון|מהראן לאלה|עומרי אלטמן|איצ'ה מנחם|סלים טועמה|פאביו ג'וניור|וואליד באדיר|מיקי בן שטרית|דאגלס דה סילבה|דני ילובסקי|דני בורסוק|שבתאי לוי|נמרוד דרייפוס|שגיב אליהו|עופר שטרית|סרגיי קלשנקו|איבזיטו אוגבונה|דימיטאר טלקיסקי|איתי שכטר|ערן זהבי|שי אבוטבול|אושר דוידה|יעקב אקהויז|אילן בכר|סמואל יבואה|סתיו טוריאל|וינסנט אניימה|קוסטל לזר|אסי טובי|ביוואן פרנסמן|יוסי מדר|ניסים אביטן|כפיר אודי|אליניב ברדה|יהושע זילברשטיין|אשר בלוט|פליקס שלי|פנחס יהודיוף|חיים גלזר|מיכאל מיכאלוב|חיים פרנקו|רפעת טורק|יעקב רחמינוביץ'|אמיר ליברמן|אלי כהן|שלום אביטן|בני רובין|דב רמלר|דוד הרשליקוביץ|דוד שרביט|קז'ימיש מוסקאל|אלון אופיר|סרגיי פוגודין|גיורגי דרסיליה|סבסטיאן סימרוטיץ'|רון נחמן|גאבור מרטון|רונן חרזי|אישטוואן פישונט|מילאן אוסטרץ|גאבור הלמאי|יעקב הלל|פיני בלילי|בן לוז|רומן וסילוק|כפיר אדרי|חאבייר פאאס|יוסי אבוקסיס|טל חן|רוי קורין|בן שהר|מריו פצ'אלקה|אלרואי כהן|טל בן חיים|אפואלה אדל|אוראל דגני|גילי ורמוט|ארון שוינפלד|עמנואל בואטנג|בן ביטון|אליאן רוחנא|טל ארצ'ל|חיים בכר|עמרי אפק|יוסי שבחון|איליה יבוריאן|אסי דומב|ברוך דגו|איאד אבו עביד|אחמד עאבד|יובל פילוס|תמיר לינהרט|רועי אלקוקין|דניאל דאפה".split('|');
 const CLUBQ={MTA:'Q223728',MH:'Q2129100',HTA:'Q206585',BEI:'Q223727',HBS:'Q986529',NET:'Q426513',HH:'Q455991',MPT:'Q49711',HPT:'Q1130537',BY:'Q737714',ASD:'Q1138191',SAK:'Q1130570',KSH:'Q907321',HJ:'Q2259417',HKS:'Q761583',TIB:'Q2912223',HRG:'Q1344306'};
 const Q2C=Object.fromEntries(Object.entries(CLUBQ).map(([k,v])=>[v,k]));
@@ -122,6 +122,10 @@ async function buildDB(prog){
     const nm={};P.forEach(p=>{const o=INFO[p]||{};[o.he,HEN[p],o.het].forEach(n=>{if(n){const k=norm(String(n).replace(/\s*\(.*\)$/,''));if(k&&!nm[k])nm[k]=p}})});const look=n=>nm[norm(String(n).replace(/&quot;/g,'"').replace(/\s*\(.*\)$/,''))];
     const dg=await mq("Games_Events.EventType=3 AND Games_Events.SubType<>33 AND Football_Games.Opponent='הפועל תל אביב'","Games_Events.PlayerName=p");
     XW.DGOAL=[...dg.map(x=>x.p),...HTA_DERBY].map(look).filter(Boolean);
+    for(const art of ['הדרבי החיפאי','הדרבי הירושלמי']){try{const w=(await wapi('he.wikipedia.org','action=parse&prop=wikitext&redirects=1&page='+encodeURIComponent(art))).parse?.wikitext?.['*']||'';
+      w.split('{|').slice(1).map(x=>x.split('|}')[0]).filter(x=>/!.*כובשי/.test(x)).forEach(x=>{const hs=(x.match(/\n![^\n]*/g)||[]).join('').split(/!!|\n!/).map(z=>z.replace(/^.*\|/,'').trim()).filter(Boolean);const notes=hs.indexOf('הערות');
+        x.split(/\n\|-/).slice(1).forEach(r=>{const cells=r.split(/\n\||\|\|/).slice(1).map(c=>c.trim());if(cells.length<6)return;cells.slice(5,notes>0?notes:undefined).forEach(c=>{c=c.replace(/\{\{הערה[\s\S]*?\}\}|<ref[\s\S]*?<\/ref>/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/\([^)]*\)/g,'').replace(/'''|''/g,'');
+          c.split(/,|\s+ו(?=[א-ת])|\{\{ש\}\}|<br\s*\/?>/).map(z=>z.replace(/[\d'׳]+\s*$/,'').trim()).forEach(z=>{const p=look(z);if(p)XW.DGOAL.push(p)})})})})}catch(e){}}
     const cp=await mq("Games_Events.EventType=9","Games_Events.PlayerName=p");XW.CAPT=[...(XW.CAPT||[]),...cp.map(x=>look(x.p)).filter(Boolean)];
   }catch(e){}
   window._xw={TOPSC:new Set(XW.TOPSC).size,CAPT:new Set(XW.CAPT).size,DGOAL:new Set(XW.DGOAL).size};
