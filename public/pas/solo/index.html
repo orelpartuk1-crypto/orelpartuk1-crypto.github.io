@@ -387,9 +387,10 @@ function home(msg){const o=(id,lab,arr,v)=>`<label>${lab}<br><select id="${id}">
   <label><input type="checkbox" id="showAns" ${O.showAns?'checked':''} style="width:auto"> כשנתקעים, להראות אילו תשובות היו</label>
   <button id="go" style="width:100%;font-size:20px;margin-top:8px">התחל משחק</button></div>
   <div class="box"><h2>החוקים בקצרה</h2><ol><li>כל אחד מקבל 6 קלפים. על השולחן 3 קלפים.</li><li>בתורך: אומרים שחקן שמתאים לכל 3 הקלפים שעל השולחן, ואז מניחים קלף מהיד על אחת הערימות. זו המלכודת לבא בתור.</li><li>נתקעת: לוקח 1 ולא מניח. השולחן עובר כמו שהוא לבא. תשובה שגויה: לוקח 2.</li><li>קלף +2: מי שנתקע עליו לוקח 2. ענית? אפשר להניח עוד +2 ולגלגל +4 הלאה.</li><li>קלפי פעולה: חומה (נגד מלכודת או כולם עונים), חילוף, כולם עונים (מי שנתקע לוקח 1 ואתה זורק 1), מינוס מבית הדין (נגד מוביל ברור), כרטיס שופט (מונח הפוך, הראשון שנתקע לוקח 1-3), VAR (נדיר).</li><li>כולם נתקעו סיבוב שלם: נהפך קלף חדש. מי שמגיע ל-15 קלפים יוצא. כל שחקן אפשר להגיד פעם אחת. הראשון שנגמרים לו הקלפים מנצח.</li></ol></div>
-  <p class="mut">מאגר: ${PL.length} שחקנים מוויקידאטה (${new Date(DB.t).toLocaleDateString('he-IL')}). חסרים בו שחקנים, בעיקר צעירים. <a href="#" id="rebuild" style="color:var(--y)">לבנות מחדש</a> · <a href="#" id="shareh" style="color:var(--y)">📤 שלח את יומן המשחק האחרון</a></p>`;
+  <p class="mut">מאגר: ${PL.length} שחקנים מוויקידאטה (${new Date(DB.t).toLocaleDateString('he-IL')}). חסרים בו שחקנים, בעיקר צעירים. <a href="#" id="rebuild" style="color:var(--y)">לבנות מחדש</a> · <a href="#" id="shareh" style="color:var(--y)">📤 שלח את יומן המשחק האחרון</a>${window.__EMB?'':' · <a href="#" id="offl" style="color:var(--y)">💾 הורד גרסה לא מקוונת (קובץ אחד)</a>'}</p>`;
   $('#go').onclick=()=>{O=Object.assign(O,{bots:+$('#bots').value,lv:+$('#lv').value,sec:+$('#sec').value,extreme:$('#extreme').checked,showAns:$('#showAns').checked,pace:+$('#pace').value,allv:$('#allv').value});ls.set('opts',O);newGame()};
   $('#shareh').onclick=e=>{e.preventDefault();shareLast()};
+  const ob=$('#offl');if(ob)ob.onclick=async e=>{e.preventDefault();try{const src=await (await fetch(location.pathname,{cache:'no-cache'})).text();const db=localStorage.getItem(DBKEY);const inj='<scr'+'ipt>window.__EMB='+db.replace(/</g,'\\u003c')+'</scr'+'ipt>\n';const k=src.lastIndexOf('<scr'+'ipt>');const out=src.slice(0,k)+inj+src.slice(k);const b=new Blob([out],{type:'text/html'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download='pas-offline.html';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},2000)}catch(err){alert('לא הצלחתי ליצור את הקובץ')}};
   $('#rebuild').onclick=e=>{e.preventDefault();localStorage.removeItem(DBKEY);boot()}}
 let timerI=null;
 function render(){if(!G)return;clearInterval(timerI);const me=G.pl[0],my=G.cur===0&&G.over==null&&!ASK&&!G.ui&&G.phase==='turn';
@@ -457,7 +458,7 @@ function bind(){const me=G.pl[0];
     if(c==='#SNEAKY'){const cat=me.h[UI.sneakCat],tgt=UI.tgt,pi=UI.pile;const idx=[UI.sel,UI.sneakCat].sort((a,b)=>b-a);G.disc.push(G.table[pi]);G.table[pi]=cat;idx.forEach(k=>{const x=me.h.splice(k,1)[0];if(x!==cat)G.disc.push(x)});log('שיחקת ערמומי 🦊 עם '+CD[cat].l+' על '+G.pl[tgt].nm);UI={};if(checkEnd(0))return;return forceAnswer(tgt,1,2,'ערמומי',()=>endTurn())}});
 }
 // ---------- boot ----------
-async function boot(){let db=null;try{db=JSON.parse(localStorage.getItem(DBKEY)||'null')}catch(e){}
+async function boot(){let db=null;try{db=JSON.parse(localStorage.getItem(DBKEY)||'null')}catch(e){}if(!db&&window.__EMB)db=window.__EMB;
   if(!db){app.innerHTML=`<h1>פאס! נגד המחשב</h1><div class="box"><p>טוען בפעם הראשונה את מאגר השחקנים מוויקידאטה. זה לוקח כ-5 דקות, ואחר כך נשמר בטלפון.</p><div class="bar"><i id="pb" style="width:2%"></i></div><p class="mut" id="pt">מתחיל…</p></div>`;
     try{db=await buildDB((t,p)=>{$('#pt').textContent=t;$('#pb').style.width=p+'%'})}catch(e){app.innerHTML=`<h1>פאס!</h1><div class="msg">לא הצלחתי לטעון את המאגר מוויקידאטה. בדוק חיבור ונסה שוב.</div><button onclick="location.reload()">נסה שוב</button>`;return}}
   loadDB(db);home()}
