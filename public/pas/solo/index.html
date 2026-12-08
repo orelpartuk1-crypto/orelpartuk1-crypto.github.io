@@ -392,7 +392,7 @@ function humanPass(){G.hint='';if(G.plus){const n=G.plus;G.plus=0;penalize(0,n,'
 function trapStuck(){if(O.showAns){const a=freeAnswers(G.table).slice(0,5).map(nm);G.hint=a.length?'תשובות שהיו: '+a.join(', '):'לא היו תשובות במאגר לשולחן הזה'}log('נתקעת');penalize(0,G.tpen,'נתקעת');toPlace()}
 function toPlace(){G.tphase='place';G.deadline=Date.now()+O.sec*1000;if(!trapOptions(0).length){log('אין לך קלף להניח');return later(endTurn,600)}render()}
 function trapAuto(){const o=trapOptions(0);if(!o.length)return endTurn();const b=o[rnd(o.length)];trapDo(b.hi,b.pi)}
-function trapDo(hi,pi){const c=place(0,hi,pi);anim(0,pi);if(CD[c].p2){G.plus=2;say(0,'+2 עליך!')}log('הנחת '+CD[c].l+(CD[c].p2?' (+2)':''));render();later(endTurn,500)}
+function trapDo(hi,pi){G.hint='';const c=place(0,hi,pi);anim(0,pi);if(CD[c].p2){G.plus=2;say(0,'+2 עליך!')}log('הנחת '+CD[c].l+(CD[c].p2?' (+2)':''));render();later(endTurn,500)}
 function bind(){const me=G.pl[0];
   app.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{const hi=+e.dataset.h,c=me.h[hi];if(G.phase==='steal'){UI.sel=hi;UI.pile=null;return render()}if(G.cur!==0||G.over!=null||ASK||G.ui)return;
     if(O.trap){if(G.tphase!=='place'||c[0]==='#')return;UI.sel=UI.sel===hi?null:hi;return render()}
