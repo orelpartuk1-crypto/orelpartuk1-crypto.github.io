@@ -233,9 +233,9 @@ const ansCache=new Map();
 function answers(t){const key=t.slice().sort().join('+');if(ansCache.has(key))return ansCache.get(key);const r=PL.filter(p=>fits(p,t));ansCache.set(key,r);return r}
 
 // ---------------- game state ----------------
-const LV=[['מתחיל',25],['אוהד מזדמן',60],['אוהד',250],['שרוף',900],['מאסטר',1e9]];
+const LV=[['אוהד מזדמן',250],['אוהד',500],['שרוף',900],['מאסטר',1e9]];
 const ls={get:(k,d)=>{try{const v=localStorage.getItem('pas_solo_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('pas_solo_'+k,JSON.stringify(v))}catch(e){}}};
-let O=Object.assign({bots:2,lv:2,need:3,deal:24,sec:60,actions:true,extreme:false,showAns:true,name:'',pace:2,trap:false,trapMin:20,plus2:'roll'},ls.get('opts',{}));if(O.plus2==='pen')O.plus2='roll';
+let O=Object.assign({bots:2,lv:2,need:3,deal:24,sec:60,actions:true,extreme:false,showAns:true,name:'',pace:2,trap:false,trapMin:20,plus2:'roll'},ls.get('opts',{}));Object.assign(O,{need:3,trap:true,trapMin:20,plus2:'roll',actions:true});if(!(O.lv>=0&&O.lv<LV.length))O.lv=1;if(!O.v2){O.lv=1;O.v2=1}
 let G=null,UI={sel:null,pile:null,busy:false};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -246,7 +246,7 @@ function newGame(){
   if(O.actions&&!O.trap)['#CANCEL','#PENALTY','#ALL2','#SNEAKY'].forEach(a=>{for(let i=0;i<4;i++)deck.push(a)});
   if(O.actions&&O.trap)[['#WALL',4],['#SWAP',4],['#ALL',4],['#MINUS',6]].forEach(([a,n])=>{for(let i=0;i<n;i++)deck.push(a)});
   shuffle(deck);
-  const n=1+O.bots, per=n===5?5:Math.max(2,Math.floor(O.deal/n));
+  const n=1+O.bots, per=6;
   const pl=[{nm:O.name||'אני',av:'😎',bot:false,h:[]}];
   const BN=[['🦁','אבי'],['🧢','מורן'],['🦊','שלומי'],['🐐','דנה'],['🦅','רוני']];
   for(let i=0;i<O.bots;i++)pl.push({nm:BN[i][1],av:BN[i][0],bot:true,h:[],k:knower(LV[O.lv][1])});
@@ -309,7 +309,7 @@ function botTurn(){if(G.over!=null||!G.pl[G.cur].bot)return;const i=G.cur,p=G.pl
 function pickVictim(i){const a=alive().filter(j=>j!==i);a.sort((x,y)=>G.pl[x].h.length-G.pl[y].h.length);return a[0]}
 // ---------- trap mode: answer the table the previous player left, then set a trap ----------
 function trapOptions(i){const p=G.pl[i],c=[];p.h.forEach((x,hi)=>{if(x[0]==='#')return;for(let pi=0;pi<3;pi++){const t=G.table.slice();t[pi]=x;if(!legalTable(t))continue;c.push({hi,pi,n:freeAnswers(t).length})}});return c}
-function trapPlace(i){let c=trapOptions(i);if(O.plus2==='roll'&&G.tacc){const r=c.filter(x=>CD[G.pl[i].h[x.hi]].p2);if(r.length)c=r}if(!c.length)return null;let z=c.filter(x=>x.n>=(O.trapMin||5));if(!z.length)z=c;if(O.lv>=2)z.sort((a,b)=>a.n-b.n);else shuffle(z);return z[0]}
+function trapPlace(i){let c=trapOptions(i);if(O.plus2==='roll'&&G.tacc){const r=c.filter(x=>CD[G.pl[i].h[x.hi]].p2);if(r.length)c=r}if(!c.length)return null;let z=c.filter(x=>x.n>=(O.trapMin||5));if(!z.length)z=c;z.sort((a,b)=>a.n-b.n);return z[0]}
 // ---------- trap action cards ----------
 function hasA(i,a){return G.pl[i].h.includes(a)}
 function dropA(i,a){const p=G.pl[i];const k=p.h.indexOf(a);if(k<0)return false;G.disc.push(p.h.splice(k,1)[0]);return true}
@@ -366,20 +366,14 @@ function home(msg){const o=(id,lab,arr,v)=>`<label>${lab}<br><select id="${id}">
   app.innerHTML=`<h1>פאס! נגד המחשב</h1><p class="mut">מצב תרגול לבד. המחשב מכיר שחקנים לפי הרמה שבוחרים.</p>${msg?`<div class="msg">${msg}</div>`:''}
   <div class="box">${o('bots','כמה יריבים',[[1,1],[2,2],[3,3],[4,4],[5,5]].map(([a,b])=>[a+' יריבים',b]),O.bots)}
   ${o('lv','רמת המחשב',LV.map((l,i)=>[l[0]+(l[1]<1e8?' (מכיר כ-'+l[1]+' שחקנים)':' (מכיר את כל המאגר)'),i]),O.lv)}
-  ${o('need','התשובה צריכה להתאים ל',[['כל 3 הקלפים',3],['2 קלפים (הקלף ששמת + עוד אחד)',2]],O.need)}
-  ${o('deal','קלפים מחולקים בסך הכול',[[18,'18 (6 לכל אחד ב-3 שחקנים)'],[24,24],[30,30],[36,36]].map(([a,b])=>[b,a]),O.deal)}
   ${o('sec','זמן לתור',[[30,30],[45,45],[60,60],[90,90],[0,'0']].map(([a,b])=>[b==='0'?'בלי שעון':a+' שניות',b]),O.sec)}
   ${o('pace','קצב המחשב',[['איטי (קל לעקוב)',1],['רגיל',2],['מהיר',3]],O.pace)}
-  <label><input type="checkbox" id="trap" ${O.trap?'checked':''} style="width:auto"> <b>ניסוי: מצב מלכודת</b> · עונים על השולחן שהשחקן הקודם השאיר, ואז מניחים קלף שיקשה על הבא. נתקעת? לוקח 1, לא מניח, והשולחן עובר כמו שהוא לבא. כולם נתקעו סיבוב שלם? נהפך קלף חדש מהחפיסה (בלי גניבה)</label>
-  ${o('trapMin','מצב מלכודת: כמה קשות המלכודות של המחשב',[['קשות מאוד (לפחות 3 תשובות במאגר)',3],['קשות (לפחות 5)',5],['בינוניות (לפחות 10)',10],['נוחות (לפחות 20)',20]],O.trapMin)}
-  ${o('plus2','מצב מלכודת: קלף +2',[['מתגלגל: נתקעת = לוקח 2, ענית = אפשר להוסיף +2 ולגלגל',"roll"],['צריך להגיד 2 שחקנים (כל חסר = 1)',"two"]],O.plus2)}
-  <label><input type="checkbox" id="actions" ${O.actions?'checked':''} style="width:auto"> קלפי פעולה (רגיל: ביטול, פנדל, כולם 2, ערמומי · מלכודת: חומה, חילוף, כולם עונים, מינוס מבית הדין)</label>
-  <label><input type="checkbox" id="extreme" ${O.extreme?'checked':''} style="width:auto"> להוסיף קלפי אקסטרים</label>
+  <label><input type="checkbox" id="extreme" ${O.extreme?'checked':''} style="width:auto"> מצב אקסטרים (לשרופים בלבד)</label>
   <label><input type="checkbox" id="showAns" ${O.showAns?'checked':''} style="width:auto"> כשנתקעים, להראות אילו תשובות היו</label>
   <button id="go" style="width:100%;font-size:20px;margin-top:8px">התחל משחק</button></div>
-  <div class="box"><h2>החוקים בקצרה</h2><ol><li>בתור: מניחים קלף מהיד על אחת מ-3 הערימות ואומרים שחקן שמתאים לשולחן.</li><li>נתקעת: לוקח 1. תשובה שגויה: לוקח 2.</li><li>קלף עם +2: הבא חייב להניח קלף +2 עם תשובה ולהעביר הלאה, או לקחת הכול.</li><li>גניבה: כשמישהו נתקע, מי שיש לו קלף זהה לאחד שעל השולחן יכול להניח אותו מיד ולענות.</li><li>מי שמגיע ל-9 קלפים יותר ממה שקיבל יוצא (חוק רחמים).</li><li>כל שחקן אפשר להגיד פעם אחת. הראשון שנגמרים לו הקלפים מנצח.</li></ol></div>
+  <div class="box"><h2>החוקים בקצרה</h2><ol><li>כל אחד מקבל 6 קלפים. על השולחן 3 קלפים.</li><li>בתורך: אומרים שחקן שמתאים לכל 3 הקלפים שעל השולחן, ואז מניחים קלף מהיד על אחת הערימות. זו המלכודת לבא בתור.</li><li>נתקעת: לוקח 1 ולא מניח. השולחן עובר כמו שהוא לבא. תשובה שגויה: לוקח 2.</li><li>קלף +2: מי שנתקע עליו לוקח 2. ענית? אפשר להניח עוד +2 ולגלגל +4 הלאה.</li><li>קלפי פעולה: חומה, חילוף, כולם עונים, מינוס מבית הדין (נגד מוביל ברור).</li><li>כולם נתקעו סיבוב שלם: נהפך קלף חדש. מי שמגיע ל-15 קלפים יוצא. כל שחקן אפשר להגיד פעם אחת. הראשון שנגמרים לו הקלפים מנצח.</li></ol></div>
   <p class="mut">מאגר: ${PL.length} שחקנים מוויקידאטה (${new Date(DB.t).toLocaleDateString('he-IL')}). חסרים בו שחקנים, בעיקר צעירים. <a href="#" id="rebuild" style="color:var(--y)">לבנות מחדש</a> · <a href="#" id="shareh" style="color:var(--y)">📤 שלח את יומן המשחק האחרון</a></p>`;
-  $('#go').onclick=()=>{O={bots:+$('#bots').value,lv:+$('#lv').value,need:+$('#need').value,deal:+$('#deal').value,sec:+$('#sec').value,actions:$('#actions').checked,extreme:$('#extreme').checked,showAns:$('#showAns').checked,name:O.name,pace:+$('#pace').value,trap:$('#trap').checked,trapMin:+$('#trapMin').value,plus2:$('#plus2').value};ls.set('opts',O);newGame()};
+  $('#go').onclick=()=>{O=Object.assign(O,{bots:+$('#bots').value,lv:+$('#lv').value,sec:+$('#sec').value,extreme:$('#extreme').checked,showAns:$('#showAns').checked,pace:+$('#pace').value});ls.set('opts',O);newGame()};
   $('#shareh').onclick=e=>{e.preventDefault();shareLast()};
   $('#rebuild').onclick=e=>{e.preventDefault();localStorage.removeItem(DBKEY);boot()}}
 let timerI=null;
