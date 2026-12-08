@@ -227,7 +227,7 @@ const ACTS={'#WALL':['חומה','נתקעת על מלכודת? מי שהניח �
 const TCOL={club:'#e63946',now:'#e76f51',nt:'#1d6fe0',abr:'#3a86ff',for:'#8338ec',pos:'#7b3fe4',era:'#0a9b6a',win:'#e0a800',story:'#ff006e'};
 const grp=k=>CD[k].t==='club'?'club':CD[k].t;
 const SMALLC=['C_HJ','C_HRG','C_HPT','C_SAK','C_KSH','C_HKS','C_TIB'],SMALLBAN=['BIG5','PRE2000','DERBY','GK'];
-function legalTable(t){if(t.some(c=>c&&SMALLC.includes(c))&&t.some(c=>c&&(SMALLBAN.includes(c)||(CD[c]&&CD[c].t==='abr'))))return false;const g={};let clubs=0;for(const c of t){if(!c)continue;const k=grp(c);if(k==='club'){clubs++;continue}if(g[k])return false;g[k]=1}if(clubs>2)return false;if(g.for&&(g.nt||g.abr))return false;if(g.now&&!clubs)return true;return true}
+function legalTable(t){if(t.some(c=>c&&!CD[c]))return false;if(t.some(c=>c&&SMALLC.includes(c))&&t.some(c=>c&&(SMALLBAN.includes(c)||(CD[c]&&CD[c].t==='abr'))))return false;const g={};let clubs=0;for(const c of t){if(!c)continue;const k=grp(c);if(k==='club'){clubs++;continue}if(g[k])return false;g[k]=1}if(clubs>2)return false;if(g.for&&(g.nt||g.abr))return false;if(g.now&&!clubs)return true;return true}
 function fits(p,t){for(const c of t){if(c==='NOW'){const cl=t.filter(x=>CD[x].t==='club').map(x=>x.slice(2));if(cl.length){if(!cl.some(k=>p.cur.has(k)))return false}else if(!p.cur.size)return false}else if(!p.cats.has(c))return false}return true}
 const ansCache=new Map();
 function answers(t){const key=t.slice().sort().join('+');if(ansCache.has(key))return ansCache.get(key);const r=PL.filter(p=>fits(p,t));ansCache.set(key,r);return r}
