@@ -282,7 +282,7 @@ const later=(f,ms)=>setTimeout(()=>{if(G&&G.over==null)f()},ms);
 const botEnd=()=>later(endTurn,PACE());
 function startTurn(){if(G.over!=null)return;UI={sel:null,pile:null,busy:false};G.deadline=Date.now()+O.sec*1000;G.acted=false;const p=G.pl[G.cur];
   G.pl[G.cur].turns=(G.pl[G.cur].turns||0)+1;if(O.trap){if(G.streak>=G.pl.length-G.out.size)flipNew();const two=O.plus2==='two'&&G.plus;G.tneed=two?2:1;G.tgot=0;G.tacc=G.plus;G.tpen=two?1:(G.plus||1);G.plus=0;G.tphase='ans'}
-  render();if(p.bot)setTimeout(()=>{if(G&&G.over==null)botTurn()},Math.round(PACE()*.55)+rnd(700))}
+  G.tok=(G.tok||0)+1;const tk=G.tok;render();if(p.bot)setTimeout(()=>{if(G&&G.over==null&&G.tok===tk)botTurn()},Math.round(PACE()*.55)+rnd(700))}
 function flipNew(){G.streak=0;G.plus=0;for(let k=0;k<30&&G.deck.length;k++){const c=G.deck.pop(),pi=rnd(3),t=G.table.slice();t[pi]=c;if(legalTable(t)){G.disc.push(G.table[pi]);G.table[pi]=c;log('כולם נתקעו סיבוב שלם · הפכתי קלף חדש: '+CD[c].l);G.say={};anim(G.cur,pi);return}G.deck.unshift(c)}}
 function afterPlace(i,c){if(CD[c].p2&&O.plus2==='roll'&&G.tacc){G.plus=G.tacc+2;log('🔥 גלגול! +'+G.plus+' לבא בתור');say(i,'מגלגל/ת +'+G.plus+'!')}else if(CD[c].p2){G.plus=2;say(i,'+2 עליך!')}else G.plus=0}
 function endTurn(){if(checkEnd(G.cur))return;G.cur=nextIdx(G.cur);startTurn()}
@@ -293,7 +293,7 @@ function place(i,hi,pi){const p=G.pl[i];const c=p.h.splice(hi,1)[0];G.disc.push(
 function botFind(i,onlyP2,onlySame){const p=G.pl[i],opts=[];p.h.forEach((c,hi)=>{if(c[0]==='#')return;if(onlyP2&&!CD[c].p2)return;for(let pi=0;pi<3;pi++){if(onlySame&&G.table[pi]!==c)continue;const t=G.table.slice();t[pi]=c;if(!legalTable(t))continue;const all=freeAnswers(t,pi);const kn=all.filter(x=>p.k(x));if(kn.length)opts.push({hi,pi,c,ans:kn[rnd(Math.min(3,kn.length))],hard:all.length})}});if(!opts.length)return null;opts.sort((a,b)=>a.hard-b.hard);return opts[0]}
 function botAnswerTable(i,t,k){const p=G.pl[i];return freeAnswers(t).filter(x=>p.k(x)).slice(0,k)}
 function botPlay(i,o,extra){const p=G.pl[i];const c=place(i,o.hi,o.pi);useName(o.ans);anim(i,o.pi);reveal(i,c,nm(o.ans),extra);say(i,nm(o.ans));log(p.nm+' הניח/ה '+CD[c].l+' ואמר/ה: '+nm(o.ans)+(extra?' · '+extra:''));return c}
-function botTurn(){if(G.over!=null)return;const i=G.cur,p=G.pl[i];G.acted=true;
+function botTurn(){if(G.over!=null||!G.pl[G.cur].bot)return;const i=G.cur,p=G.pl[i];G.acted=true;
   if(O.trap)return botTrap(i);
   if(G.plus){const o=botFind(i,true);if(o){G.plus+=2;botPlay(i,o,'מעביר/ה +'+G.plus);render();return botEnd()}const n=G.plus;G.plus=0;penalize(i,n,'+'+n);render();return botEnd()}
   const o=botFind(i);const acts=p.h.map((c,k)=>[c,k]).filter(x=>x[0][0]==='#'&&x[0]!=='#CANCEL');
@@ -376,6 +376,7 @@ function render(){if(!G)return;clearInterval(timerI);const me=G.pl[0],my=G.cur==
   else if(G.phase==='steal'){top=`<div class="msg">🥷 גניבה! יש לך קלף זהה לאחד שעל השולחן. בחר אותו, הנח על הערימה הזהה וענה (8 שניות)</div>`}
   else if(trapAns){top=`<div class="box"><div class="msg">${G.tneed===2?`+2! תגיד 2 שחקנים שמתאימים לשולחן (${G.tgot}/2). על כל שם חסר לוקחים 1`:`התור שלך: תגיד שחקן שמתאים לשולחן ${G.tpen>1?`(+${G.tpen} עליך! נתקעת = לוקח ${G.tpen}. ענית ויש לך +2? תגלגל הלאה)`:''}`}</div><input id="tname" placeholder="שם השחקן" autocomplete="off"><div class="row"><button id="tsend">שלח</button><button class="red" id="tpass">נתקעתי (לוקח ${G.tneed===2?2-G.tgot:G.tpen})</button></div></div>`}
   else if(trapPlaceMode){top=`<div class="msg">${O.plus2==='roll'&&G.tacc?`הנח קלף +2 כדי לגלגל +${G.tacc+2} לבא בתור, או קלף רגיל כדי לעצור את הגלגול.`:'עכשיו הנח מלכודת: בחר קלף מהיד וערימה. הבא בתור יצטרך לענות על השולחן החדש.'}</div>`}
+  else if(my&&O.trap){top=`<div class="msg">…</div>`}
   else if(my){top=`<div class="msg">${G.plus?`אתה תחת +${G.plus}! הנח קלף +2 עם תשובה כדי להעביר, או קח ${G.plus}.`:UI.sel==null?'התור שלך: בחר קלף מהיד':'בחר ערימה (הערימות שמהבהבות)'}</div>`}
   const stealMode=G.phase==='steal';
   const selC=UI.sel!=null?me.h[UI.sel]:null;
@@ -399,10 +400,10 @@ function render(){if(!G)return;clearInterval(timerI);const me=G.pl[0],my=G.cur==
   const f=$('#name')||$('#aname')||$('#tname');if(f)f.focus({preventScroll:true})}
 function prev(){const t=G.table.slice();t[UI.pile]=G.pl[0].h[UI.sel];return t.map(c=>CD[c].l)}
 function humanPass(){G.hint='';if(G.plus){const n=G.plus;G.plus=0;penalize(0,n,'+'+n);render();return later(endTurn,700)}stuck(0)}
-function trapStuck(){if(O.showAns){const a=freeAnswers(G.table).slice(0,5).map(nm);G.hint=a.length?'תשובות שהיו: '+a.join(', '):'לא היו תשובות במאגר לשולחן הזה'}log('נתקעת');const me=G.pl[0];me.st=me.st||{a:0,s:0};me.st.s++;G.streak++;penalize(0,G.tneed===2?2-G.tgot:G.tpen,'נתקעת');render();later(endTurn,900)}
+function trapStuck(){if(G.cur!==0||G.tphase!=='ans')return;G.tphase='wait';if(O.showAns){const a=freeAnswers(G.table).slice(0,5).map(nm);G.hint=a.length?'תשובות שהיו: '+a.join(', '):'לא היו תשובות במאגר לשולחן הזה'}log('נתקעת');const me=G.pl[0];me.st=me.st||{a:0,s:0};me.st.s++;G.streak++;penalize(0,G.tneed===2?2-G.tgot:G.tpen,'נתקעת');render();later(endTurn,900)}
 function toPlace(){G.streak=0;G.tphase='place';G.deadline=Date.now()+O.sec*1000;if(!trapOptions(0).length){G.plus=0;log('אין לך קלף להניח');return later(endTurn,600)}render()}
 function trapAuto(){let o=trapOptions(0);if(!o.length){G.plus=0;return endTurn()}const b=o[rnd(o.length)];trapDo(b.hi,b.pi)}
-function trapDo(hi,pi){G.hint='';const c=place(0,hi,pi);anim(0,pi);afterPlace(0,c);log('הנחת '+CD[c].l+(CD[c].p2?' (+2)':''));render();later(endTurn,500)}
+function trapDo(hi,pi){if(G.tphase!=='place'||hi==null)return;G.tphase='wait';G.hint='';const c=place(0,hi,pi);anim(0,pi);afterPlace(0,c);log('הנחת '+CD[c].l+(CD[c].p2?' (+2)':''));render();later(endTurn,500)}
 function bind(){const me=G.pl[0];
   app.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{const hi=+e.dataset.h,c=me.h[hi];if(G.phase==='steal'){UI.sel=hi;UI.pile=null;return render()}if(G.cur!==0||G.over!=null||ASK||G.ui)return;
     if(O.trap){if(G.tphase!=='place'||c[0]==='#')return;UI.sel=UI.sel===hi?null:hi;return render()}
@@ -414,7 +415,7 @@ function bind(){const me=G.pl[0];
   on('again',newGame);on('share',shareLast);on('menu',()=>{G=null;home()});on('quit',()=>{G=null;home()});
   on('pass',humanPass);on('cancelSel',()=>{UI.sel=null;UI.pile=null;render()});
   const enter=(id,btn)=>{const e=$('#'+id);if(e)e.onkeydown=k=>{if(k.key==='Enter')$('#'+btn).click()}};enter('name','send');enter('aname','asend');enter('tname','tsend');
-  on('tpass',trapStuck);on('tsend',()=>{const v=$('#tname').value.trim();if(!v)return;judge(v,G.table,null,w=>{G.ui=null;G.hint='';say(0,w);log('אמרת: '+w);const me=G.pl[0];me.st=me.st||{a:0,s:0};me.st.a++;G.tgot=(G.tgot||0)+1;if(G.tneed===2&&G.tgot<2)return render();toPlace()},()=>{G.ui=null;G.streak++;penalize(0,G.tpen+1,'תשובה שגויה');render();later(endTurn,900)})});
+  on('tpass',trapStuck);on('tsend',()=>{const v=$('#tname').value.trim();if(!v)return;judge(v,G.table,null,w=>{G.ui=null;G.hint='';say(0,w);log('אמרת: '+w);const me=G.pl[0];me.st=me.st||{a:0,s:0};me.st.a++;G.tgot=(G.tgot||0)+1;if(G.tneed===2&&G.tgot<2)return render();toPlace()},()=>{G.ui=null;G.tphase='wait';G.streak++;penalize(0,G.tpen+1,'תשובה שגויה');render();later(endTurn,900)})});
   on('send',()=>{const s=$('#name').value.trim();if(!s)return;const steal=G.phase==='steal';const pi=UI.pile,hi=UI.sel;const t=G.table.slice();t[pi]=me.h[hi];
     const ok=w=>{G.ui=null;G.hint='';const c=place(0,hi,pi);anim(0,pi);say(0,w);log((steal?'🥷 גנבת עם ':'הנחת ')+CD[c].l+' ואמרת: '+w);if(steal){G.phase='turn';if(checkEnd(0))return;return endTurn()}if(G.plus){G.plus+=2;log('מעביר/ה +'+G.plus)}else if(CD[c].p2){G.plus=2;log('+2! הבא בתור צריך להעביר או לקחת')}endTurn()};
     const bad=()=>{G.ui=null;if(steal){G.phase='turn';penalize(0,2,'גניבה שגויה');return endTurn()}if(G.plus){const n=G.plus;G.plus=0;penalize(0,n+2,'תשובה שגויה תחת +'+n);return endTurn()}penalize(0,2,'תשובה שגויה');endTurn()};
