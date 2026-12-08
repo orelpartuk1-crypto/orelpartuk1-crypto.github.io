@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>פאס! נגד המחשב</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b3d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#0b3d2e;--card:#11523d;--ink:#0b1f17;--y:#ffd23f;--w:#fff;--mut:#cfe8dc;--red:#e63946}
 *{box-sizing:border-box}
@@ -214,19 +217,19 @@ function loadDB(db){DB=db;PL=db.p.map((r,i)=>{const cats=new Set(r[3].map(j=>db.
 // ---------------- cards ----------------
 // [key,label,type,count,plus2,extreme]
 const CARDS=[
-['C_MTA','מכבי תל אביב','club',3],['C_MH','מכבי חיפה','club',3],['C_HTA','הפועל תל אביב','club',3],['C_BEI','בית"ר ירושלים','club',3],['C_HBS','הפועל באר שבע','club',3],
+['C_MTA','מכבי תל אביב','club',4],['C_MH','מכבי חיפה','club',4],['C_HTA','הפועל תל אביב','club',4],['C_BEI','בית"ר ירושלים','club',4],['C_HBS','הפועל באר שבע','club',4],
 ['C_NET','מכבי נתניה','club',1],['C_HH','הפועל חיפה','club',1],['C_MPT','מכבי פתח תקווה','club',1],['C_HPT','הפועל פתח תקווה','club',1],['C_SAK','בני סכנין','club',1],['C_HJ','הפועל ירושלים','club',1],['C_TIB','עירוני טבריה','club',1,0,1],['C_HRG','הפועל רמת גן','club',1],['C_KSH','עירוני קריית שמונה','club',2],['C_BY','בני יהודה','club',1],['C_ASD','מ.ס. אשדוד','club',1],
-['NOW','משחק כיום','now',3],
-['NT','נבחרת ישראל','nt',4],['U21','נבחרת ישראל הצעירה','nt',1,1],
-['ABROAD','לגיונר','abr',4],['BIG5','לגיונר בליגות הגדולות','abr',1,0,1],
+['NOW','משחק כיום','now',4],
+['NT','נבחרת ישראל','nt',5],['U21','נבחרת ישראל הצעירה','nt',1,1],
+['ABROAD','לגיונר','abr',5],['BIG5','לגיונר בליגות הגדולות','abr',1,0,1],
 ['FOR','זר','for',3,1],['FOR_AF','זר מאפריקה','for',1,1],['FOR_SA','זר מדרום אמריקה','for',1,1],
-['GK','שוער','pos',2,1],['DF','שחקן הגנה','pos',3],['MF','קשר','pos',3],['FW','חלוץ','pos',3],
-['PRE2000','שיחק לפני שנות ה-2000','era',2],
-['CHAMP','זכה באליפות','win',4],['CAPT','היה קפטן','story',2],['DGOAL','כבש בדרבי','story',2],['CUP','זכה בגביע המדינה','win',4],
-['DERBY','שיחק ב-2 קבוצות מאותה עיר','story',4],['UCL','שיחק בשלב הבתים של ליגת האלופות','story',2,1],
+['GK','שוער','pos',3,1],['DF','שחקן הגנה','pos',3],['MF','קשר','pos',3],['FW','חלוץ','pos',4],
+['PRE2000','שיחק לפני שנות ה-2000','era',3],
+['CHAMP','זכה באליפות','win',4],['CAPT','היה קפטן','story',3],['DGOAL','כבש בדרבי','story',3],['CUP','זכה בגביע המדינה','win',4],
+['DERBY','שיחק ב-2 קבוצות מאותה עיר','story',4],['UCL','שיחק בשלב הבתים של ליגת האלופות','story',3,1],
 ['WC','שיחק במונדיאל','story',3,0,1],['USA','לגיונר בארה"ב','abr',1,0,1],['BEL','לגיונר בבלגיה','abr',1,0,1],['CYP','לגיונר בקפריסין','abr',1,0,1],['ROU','לגיונר ברומניה','abr',1,0,1],['C_HKS','הפועל כפר סבא','club',1,0,1],['ONECLUB','שיחק רק בקבוצה ישראלית אחת','story',2,0,1],['FOR_BRA','זר מברזיל','for',1,0,1],['FOR_NGA','זר מניגריה','for',1,0,1],['TOPSC','היה מלך שערי הליגה','win',1,0,1]];
 const CD=Object.fromEntries(CARDS.map(c=>[c[0],{k:c[0],l:c[1],t:c[2],n:c[3],p2:!!c[4],x:!!c[5]}]));
-const ACTS={'#WALL':['חומה','נתקעת על מלכודת? מי שהניח אותה לוקח את הקלף שלו בחזרה, אתה שולף לו קלף אקראי מהיד, והוא מניח אותו במקום. אחר כך אתה עונה.'],'#SWAP':['חילוף','לא מרוצה מהשולחן? שולפים קלף מהקופה ומניחים במקום אחד הקלפים, ואז עונים.'],'#ALL':['כולם עונים','אחרי שענית: כל היריבים חייבים לענות על אותו שולחן. מי שלא יודע לוקח 1. אחר כך אתה מניח מלכודת כרגיל.'],'#MINUS':['מינוס מבית הדין','אחרי שענית: המוביל (רק אם יש אחד ברור, ויש לו לפחות 2 קלפים פחות ממך) לוקח 2.'],'#CANCEL':['ביטול','מבטל עונש שמופנה אליך. נשמר ביד ומופעל אוטומטית.'],'#PENALTY':['פנדל','דו-קרב עם יריב על השולחן: עונים לסירוגין עד 5. מי שנתקע לוקח 3.'],'#ALL2':['כולם 2','כל יריב צריך להגיד 2 שחקנים לשולחן. על כל שם חסר לוקח קלף.'],'#SNEAKY':['ערמומי','מניחים יחד איתו קלף קטגוריה על ערימה, ויריב שבחרת חייב לענות על הצירוף החדש. נכשל? לוקח 2.']};
+const ACTS={'#WALL':['חומה','נתקעת על מלכודת? מי שהניח אותה לוקח את הקלף שלו בחזרה, אתה שולף לו קלף אקראי מהיד, והוא מניח אותו במקום. אחר כך אתה עונה. גם פוטר אותך מ"כולם עונים".'],'#J1':['כרטיס שופט: צהוב','אחרי שענית: מניחים הפוך ליד השולחן. הראשון שנתקע הופך אותו ולוקח עוד 1.'],'#J2':['כרטיס שופט: צהוב שני','אחרי שענית: מניחים הפוך ליד השולחן. הראשון שנתקע הופך אותו ולוקח עוד 2.'],'#J3':['כרטיס שופט: אדום','אחרי שענית: מניחים הפוך ליד השולחן. הראשון שנתקע הופך אותו ולוקח עוד 3.'],'#VAR':['VAR','נדיר. מבטל מינוס עליך (חוזר למי ששלח). נתקעת? מי שהניח לך את המלכודת חייב לענות עליה בעצמו, ואם לא – לוקח 2. אתה מניח מלכודת.'],'#SWAP':['חילוף','לא מרוצה מהשולחן? שולפים קלף מהקופה ומניחים במקום אחד הקלפים, ואז עונים.'],'#ALL':['כולם עונים','כל היריבים חייבים לענות. מי שנתקע לוקח 1, ואתה זורק קלף על כל אחד כזה (בוננזה). חומה פוטרת.'],'#MINUS':['מינוס מבית הדין','אחרי שענית: המוביל (רק אם יש אחד ברור, ויש לו לפחות 2 קלפים פחות ממך) לוקח 2.'],'#CANCEL':['ביטול','מבטל עונש שמופנה אליך. נשמר ביד ומופעל אוטומטית.'],'#PENALTY':['פנדל','דו-קרב עם יריב על השולחן: עונים לסירוגין עד 5. מי שנתקע לוקח 3.'],'#ALL2':['כולם 2','כל יריב צריך להגיד 2 שחקנים לשולחן. על כל שם חסר לוקח קלף.'],'#SNEAKY':['ערמומי','מניחים יחד איתו קלף קטגוריה על ערימה, ויריב שבחרת חייב לענות על הצירוף החדש. נכשל? לוקח 2.']};
 const TCOL={club:'#e63946',now:'#e76f51',nt:'#1d6fe0',abr:'#3a86ff',for:'#8338ec',pos:'#7b3fe4',era:'#0a9b6a',win:'#e0a800',story:'#ff006e'};
 const grp=k=>CD[k].t==='club'?'club':CD[k].t;
 const SMALLC=['C_HJ','C_HRG','C_HPT','C_SAK','C_KSH','C_HKS','C_TIB'],SMALLBAN=['BIG5','PRE2000','DERBY','GK'];
@@ -238,7 +241,7 @@ function answers(t){const key=t.slice().sort().join('+');if(ansCache.has(key))re
 // ---------------- game state ----------------
 const LV=[['אוהד מזדמן',250],['אוהד',500],['שרוף',900],['מאסטר',1e9]];
 const ls={get:(k,d)=>{try{const v=localStorage.getItem('pas_solo_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('pas_solo_'+k,JSON.stringify(v))}catch(e){}}};
-let O=Object.assign({bots:2,lv:2,need:3,deal:24,sec:60,actions:true,extreme:false,showAns:true,name:'',pace:2,trap:false,trapMin:20,plus2:'roll'},ls.get('opts',{}));Object.assign(O,{need:3,trap:true,trapMin:20,plus2:'roll',actions:true});if(!(O.lv>=0&&O.lv<LV.length))O.lv=1;if(!O.v2){O.lv=1;O.v2=1}
+let O=Object.assign({bots:2,lv:2,need:3,deal:24,sec:60,actions:true,extreme:false,showAns:true,name:'',pace:2,trap:false,trapMin:20,plus2:'roll',allv:'same'},ls.get('opts',{}));Object.assign(O,{need:3,trap:true,trapMin:20,plus2:'roll',actions:true});if(!(O.lv>=0&&O.lv<LV.length))O.lv=1;if(!O.v2){O.lv=1;O.v2=1}
 let G=null,UI={sel:null,pile:null,busy:false};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -247,13 +250,13 @@ function newGame(){
   ansCache.clear();
   const deck=[];CARDS.forEach(c=>{if(c[5]&&!O.extreme)return;for(let i=0;i<c[3];i++)deck.push(c[0])});
   if(O.actions&&!O.trap)['#CANCEL','#PENALTY','#ALL2','#SNEAKY'].forEach(a=>{for(let i=0;i<4;i++)deck.push(a)});
-  if(O.actions&&O.trap)[['#WALL',3],['#SWAP',4],['#ALL',4],['#MINUS',3]].forEach(([a,n])=>{for(let i=0;i<n;i++)deck.push(a)});
+  if(O.actions&&O.trap)[['#WALL',5],['#SWAP',4],['#ALL',4],['#MINUS',3],['#J1',1],['#J2',1],['#J3',1],['#VAR',1]].forEach(([a,n])=>{for(let i=0;i<n;i++)deck.push(a)});
   shuffle(deck);
   const n=1+O.bots, per=6;
   const pl=[{nm:O.name||'אני',av:'😎',bot:false,h:[]}];
   const BN=[['🦁','אבי'],['🧢','מורן'],['🦊','שלומי'],['🐐','דנה'],['🦅','רוני']];
   for(let i=0;i<O.bots;i++)pl.push({nm:BN[i][1],av:BN[i][0],bot:true,h:[],k:knower(LV[O.lv][1])});
-  G={deck,disc:[],pl,per,mercy:per+9,table:[],used:new Set(),usedN:[],cur:rnd(n),plus:0,log:[],over:null,out:new Set(),phase:'turn',stuckLast:null,say:{},seq:0,anim:null,reveal:null,acted:false,tpen:1,tphase:'ans',tacc:0,streak:0};
+  G={deck,disc:[],pl,per,mercy:per+9,table:[],used:new Set(),usedN:[],cur:rnd(n),plus:0,log:[],over:null,out:new Set(),phase:'turn',stuckLast:null,say:{},seq:0,anim:null,reveal:null,acted:false,tpen:1,tphase:'ans',tacc:0,streak:0,judges:[],allPend:false};
   pl.forEach(p=>draw(p,per));
   let gd=0;while(G.table.length<3&&gd++<500){const c=G.deck.pop();if(c[0]==='#'||!legalTable([...G.table,c])){G.deck.unshift(c);continue}G.table.push(c)}
   log('המשחק התחיל. כל אחד קיבל '+per+' קלפים. מתחיל: '+G.pl[G.cur].nm);
@@ -327,15 +330,22 @@ function doWall(i){if(!wallOK(i)){dropA(i,'#WALL');G.tlast=null;log(G.pl[i].nm+'
 function swapDraw(){for(let k=0;k<40&&G.deck.length;k++){const c=G.deck.pop();if(c[0]!=='#')return c;G.deck.unshift(c)}return null}
 function minusTarget(i){const me=G.pl[i].h.length;const o=alive().filter(j=>j!==i);const mn=Math.min(...o.map(j=>G.pl[j].h.length));const L=o.filter(j=>G.pl[j].h.length===mn);return L.length===1&&mn<=me-2?L[0]:-1}
 function canMinus(i){return hasA(i,'#MINUS')&&minusTarget(i)>=0}
-function doMinus(i){const t=minusTarget(i);dropA(i,'#MINUS');log(G.pl[i].nm+' שיחק/ה מינוס מבית הדין ⚖️ על '+G.pl[t].nm);say(i,'מינוס מבית הדין ⚖️ '+G.pl[t].nm+'!');G.pl[t].h.length;draw(G.pl[t],2);say(t,'מינוס · לוקח/ת 2','bad')}
-function doAll(i,cb){dropA(i,'#ALL');log(G.pl[i].nm+' שיחק/ה כולם עונים 📣');say(i,'כולם עונים! 📣');render();const t=alive().filter(j=>j!==i);let n=0;const nx=()=>{if(n>=t.length)return cb();const j=t[n++];forceAnswer(j,1,1,'כולם עונים',nx)};later(nx,PACE())}
-function botAfterAnswer(i,cb){const m=()=>{if(canMinus(i)){doMinus(i);render();return later(cb,PACE())}cb()};if(hasA(i,'#ALL'))return doAll(i,m);m()}
+function doMinus(i){const t=minusTarget(i);dropA(i,'#MINUS');log(G.pl[i].nm+' שיחק/ה מינוס מבית הדין ⚖️ על '+G.pl[t].nm);say(i,'מינוס מבית הדין ⚖️ '+G.pl[t].nm+'!');if(hasA(t,'#VAR')){dropA(t,'#VAR');log('🎥 '+G.pl[t].nm+' שיחק/ה VAR · המינוס חוזר ל'+G.pl[i].nm);say(t,'VAR 🎥 המינוס חוזר!');reveal(t,null,'🎥 VAR!','המינוס חוזר ל'+G.pl[i].nm);penalize(i,2,'VAR החזיר את המינוס');return}penalize(t,2,'מינוס מבית הדין')}
+function varTarget(i){const L=G.tlast;return L&&L.w!==i&&!G.out.has(L.w)?L.w:-1}
+function doVar(i,cb){const s=varTarget(i);dropA(i,'#VAR');G.tlast=null;G.tacc=0;G.tpen=1;log('🎥 '+G.pl[i].nm+' שיחק/ה VAR · '+G.pl[s].nm+' חייב/ת לענות על המלכודת של עצמו/ה');say(i,'VAR 🎥 '+G.pl[s].nm+' עונה!');reveal(i,null,'🎥 VAR','ההחלטה התהפכה: '+G.pl[s].nm+' עונה על המלכודת שלו/ה');render();later(()=>forceAnswer(s,1,2,'VAR',cb),PACE())}
+function judgeHit(i){if(!G.judges||!G.judges.length)return 0;const v=G.judges.shift();const n=['','🟨 צהוב','🟨🟨 צהוב שני','🟥 אדום'][v];log(G.pl[i].nm+' עלה/תה על כרטיס שופט: '+n+' · עוד '+v);say(i,n+' +'+v,'bad');return v}
+function playJudge(i){const a=['#J1','#J2','#J3'].find(x=>hasA(i,x));if(!a)return false;dropA(i,a);G.judges.push(+a[2]);log(G.pl[i].nm+' הניח/ה כרטיס שופט הפוך 🂠');say(i,'כרטיס שופט 🂠');return true}
+function hasJ(i){return ['#J1','#J2','#J3'].some(x=>hasA(i,x))}
+function allBonus(i){const p=G.pl[i];if(!p.h.length)return;let best=-1,bn=1e9;p.h.forEach((c,hi)=>{if(c[0]==='#')return;let n=0;for(let pi=0;pi<3;pi++){const t=G.table.slice();t[pi]=c;if(legalTable(t))n++}if(n<bn){bn=n;best=hi}});if(best<0)best=p.h.findIndex(c=>c!=='#VAR');if(best<0)best=0;const c=p.h.splice(best,1)[0];G.disc.push(c);const lb=c[0]==='#'?ACTS[c][0]:CD[c].l;log('🎉 בוננזה: '+p.nm+' זורק/ת '+lb);say(i,'בוננזה! זורק/ת '+lb)}
+function doAll(i,cb){dropA(i,'#ALL');log(G.pl[i].nm+' שיחק/ה כולם עונים 📣');say(i,'כולם עונים! 📣');render();const t=alive().filter(j=>j!==i);let n=0;const nx=()=>{if(n>=t.length)return cb();const j=t[n++];forceAnswer(j,1,1,'כולם עונים',nx,{wall:1,onFail:()=>allBonus(i)})};later(nx,PACE())}
+function botAfterAnswer(i,cb){const m=()=>{if(canMinus(i)){doMinus(i);render();return later(cb,PACE())}if(hasJ(i)&&rnd(2)){playJudge(i);render();return later(cb,PACE())}cb()};if(hasA(i,'#ALL')&&O.allv!=='trap')return doAll(i,m);m()}
 function botTrap(i,tried){const p=G.pl[i];const k=G.tneed||1;let a=freeAnswers(G.table).filter(x=>p.k(x));
-  if(a.length<k&&!tried){if(canWall(i)){if(doWall(i)){render();return later(()=>botTrap(i,1),PACE())}G.streak++;render();return later(()=>{G.reveal=null;endTurn()},PACE())}if(hasA(i,'#SWAP')){const c=swapDraw();if(c){dropA(i,'#SWAP');let best=null;for(let pi=0;pi<3;pi++){const t=G.table.slice();t[pi]=c;if(!legalTable(t))continue;const n=freeAnswers(t).filter(x=>p.k(x)).length;if(!best||n>best.n)best={pi,n}}if(best){G.disc.push(G.table[best.pi]);G.table[best.pi]=c;anim(i,best.pi);log(p.nm+' שיחק/ה חילוף 🔄 · שלף/ה '+CD[c].l);say(i,'חילוף 🔄 '+CD[c].l);render();return later(()=>botTrap(i,1),PACE())}G.deck.unshift(c)}}}
+  if(a.length<k&&!tried){if(canWall(i)){if(doWall(i)){render();return later(()=>botTrap(i,1),PACE())}G.streak++;render();return later(()=>{G.reveal=null;endTurn()},PACE())}if(hasA(i,'#SWAP')){const c=swapDraw();if(c){dropA(i,'#SWAP');let best=null;for(let pi=0;pi<3;pi++){const t=G.table.slice();t[pi]=c;if(!legalTable(t))continue;const n=freeAnswers(t).filter(x=>p.k(x)).length;if(!best||n>best.n)best={pi,n}}if(best){G.disc.push(G.table[best.pi]);G.table[best.pi]=c;anim(i,best.pi);log(p.nm+' שיחק/ה חילוף 🔄 · שלף/ה '+CD[c].l);say(i,'חילוף 🔄 '+CD[c].l);render();return later(()=>botTrap(i,1),PACE())}G.deck.unshift(c)}}if(hasA(i,'#VAR')&&varTarget(i)>=0){doVar(i,()=>{if(G.over!=null)return;botPlaceStage(i)});return}}
   const got=a.slice(0,k);got.forEach(useName);p.st=p.st||{a:0,s:0};
   if(got.length){const t=got.map(nm).join(' + ');say(i,t);reveal(i,null,t,'');log(p.nm+' ענה/תה: '+t);p.st.a+=got.length}
-  if(got.length<k){const pen=k===2?k-got.length:G.tpen;p.st.s++;G.streak++;log(p.nm+' נתקע/ה · לא מניח/ה קלף');penalize(i,pen,'נתקע/ה');reveal(i,null,'נתקע/ה 😬','לוקח/ת '+pen+' · השולחן עובר הלאה');render();return later(()=>{G.reveal=null;endTurn()},PACE())}
-  G.streak=0;render();later(()=>botAfterAnswer(i,()=>{if(G.over!=null)return;const b=trapPlace(i);if(b){const c=place(i,b.hi,b.pi);anim(i,b.pi);log(p.nm+' הניח/ה '+CD[c].l+(CD[c].p2?' (+2)':''));afterPlace(i,c)}else{G.plus=0;if(p.h.length&&p.h.every(c=>c[0]==='#')){const a=p.h[0];dropA(i,a);log(p.nm+' זרק/ה '+ACTS[a][0]+' (אין קלף קטגוריה)')}}G.reveal=null;render();later(endTurn,Math.round(PACE()*.7))}),PACE())}
+  if(got.length<k){const pen=(k===2?k-got.length:G.tpen)+judgeHit(i);p.st.s++;G.streak++;log(p.nm+' נתקע/ה · לא מניח/ה קלף');penalize(i,pen,'נתקע/ה');reveal(i,null,'נתקע/ה 😬','לוקח/ת '+pen+' · השולחן עובר הלאה');render();return later(()=>{G.reveal=null;endTurn()},PACE())}
+  botPlaceStage(i)}
+function botPlaceStage(i){const p=G.pl[i];G.streak=0;render();later(()=>botAfterAnswer(i,()=>{if(G.over!=null)return;const b=trapPlace(i);if(b){const c=place(i,b.hi,b.pi);anim(i,b.pi);log(p.nm+' הניח/ה '+CD[c].l+(CD[c].p2?' (+2)':''));afterPlace(i,c)}else{G.plus=0;if(p.h.length&&p.h.every(c=>c[0]==='#')){const a=p.h[0];dropA(i,a);log(p.nm+' זרק/ה '+ACTS[a][0]+' (אין קלף קטגוריה)')}}const fin=()=>{G.reveal=null;render();later(endTurn,Math.round(PACE()*.7))};if(b&&O.allv==='trap'&&hasA(i,'#ALL')){render();return later(()=>doAll(i,()=>{if(G.over!=null)return;fin()}),PACE())}fin()}),PACE())}
 // ---------- stuck + steal ----------
 function stuck(i){const p=G.pl[i];log(p.nm+' נתקע/ה');
   if(O.showAns&&!p.bot){const a=freeAnswers(G.table).slice(0,5).map(nm);G.hint=a.length?'תשובות שהיו: '+a.join(', '):'לא היו תשובות במאגר לשולחן הזה'}
@@ -346,8 +356,8 @@ function stuck(i){const p=G.pl[i];log(p.nm+' נתקע/ה');
   draw(p,1);say(i,'נתקע/ה · לוקח/ת 1','bad');if(p.bot)reveal(i,null,'נתקע/ה 😬','לוקח/ת 1');render();later(endTurn,p.bot?Math.round(PACE()*.8):700)}
 // ---------- forced answers (sneaky, all2, duel) ----------
 let ASK=null;
-function forceAnswer(j,k,pen,why,cb){const q=G.pl[j];if(q.bot){const a=botAnswerTable(j,G.table,k);a.forEach(useName);if(a.length){log(q.nm+' אמר/ה: '+a.map(nm).join(', '));say(j,a.map(nm).join(', '))}else say(j,'אין לי','bad');if(a.length<k)penalize(j,k===1?pen:(k-a.length)*pen,why);render();return later(cb,PACE())}
-  ASK={k,got:0,why,title:why+': צריך להגיד '+k+' שחקנים לשולחן',done:()=>{const miss=k-ASK.got;ASK=null;if(miss>0)penalize(0,k===1?pen:miss,why);render();later(cb,600)}};render()}
+function forceAnswer(j,k,pen,why,cb,ex){ex=ex||{};const q=G.pl[j];if(q.bot){const a=botAnswerTable(j,G.table,k);if(a.length<k&&ex.wall&&hasA(j,'#WALL')){dropA(j,'#WALL');log(q.nm+' שיחק/ה חומה 🧱 · פטור/ה');say(j,'חומה 🧱 פטור!');render();return later(cb,PACE())}a.forEach(useName);if(a.length){log(q.nm+' אמר/ה: '+a.map(nm).join(', '));say(j,a.map(nm).join(', '))}else say(j,'אין לי','bad');if(a.length<k){penalize(j,k===1?pen:(k-a.length)*pen,why);if(ex.onFail)ex.onFail(j)}render();return later(cb,PACE())}
+  ASK={k,got:0,why,wall:!!(ex.wall&&hasA(0,'#WALL')),title:why+': צריך להגיד '+k+' שחקנים לשולחן',useWall:()=>{dropA(0,'#WALL');log('שיחקת חומה 🧱 · פטור');say(0,'חומה 🧱');ASK=null;render();later(cb,600)},done:()=>{const miss=k-ASK.got;ASK=null;if(miss>0){penalize(0,k===1?pen:miss,why);if(ex.onFail)ex.onFail(0)}render();later(cb,600)}};render()}
 function all2(i,cb){const t=alive().filter(j=>j!==i);let n=0;const nx=()=>{if(n>=t.length)return cb();const j=t[n++];forceAnswer(j,2,1,'כולם 2',nx)};nx()}
 function duel(a,b,cb){let turn=b,k=0;const step=()=>{if(k>=10){log('הפנדל נגמר בתיקו');say(a,'פנדל: תיקו');render();return later(cb,PACE())}const q=G.pl[turn];
   if(q.bot){const x=botAnswerTable(turn,G.table,1);if(!x.length){penalize(turn,3,'פנדל');render();return later(cb,PACE())}useName(x[0]);log('⚽ '+q.nm+': '+nm(x[0]));say(turn,'⚽ '+nm(x[0]));render();k++;turn=turn===a?b:a;return later(step,Math.round(PACE()*.8))}
@@ -372,12 +382,13 @@ function home(msg){const o=(id,lab,arr,v)=>`<label>${lab}<br><select id="${id}">
   ${o('lv','רמת המחשב',LV.map((l,i)=>[l[0]+(l[1]<1e8?' (מכיר כ-'+l[1]+' שחקנים)':' (מכיר את כל המאגר)'),i]),O.lv)}
   ${o('sec','זמן לתור',[[30,30],[45,45],[60,60],[90,90],[0,'0']].map(([a,b])=>[b==='0'?'בלי שעון':a+' שניות',b]),O.sec)}
   ${o('pace','קצב המחשב',[['איטי (קל לעקוב)',1],['רגיל',2],['מהיר',3]],O.pace)}
+  ${o('allv','כולם עונים (ניסוי)',[['על השולחן שענית עליו','same'],['על המלכודת החדשה שלך','trap']],O.allv||'same')}
   <label><input type="checkbox" id="extreme" ${O.extreme?'checked':''} style="width:auto"> מצב אקסטרים (לשרופים בלבד)</label>
   <label><input type="checkbox" id="showAns" ${O.showAns?'checked':''} style="width:auto"> כשנתקעים, להראות אילו תשובות היו</label>
   <button id="go" style="width:100%;font-size:20px;margin-top:8px">התחל משחק</button></div>
-  <div class="box"><h2>החוקים בקצרה</h2><ol><li>כל אחד מקבל 6 קלפים. על השולחן 3 קלפים.</li><li>בתורך: אומרים שחקן שמתאים לכל 3 הקלפים שעל השולחן, ואז מניחים קלף מהיד על אחת הערימות. זו המלכודת לבא בתור.</li><li>נתקעת: לוקח 1 ולא מניח. השולחן עובר כמו שהוא לבא. תשובה שגויה: לוקח 2.</li><li>קלף +2: מי שנתקע עליו לוקח 2. ענית? אפשר להניח עוד +2 ולגלגל +4 הלאה.</li><li>קלפי פעולה: חומה, חילוף, כולם עונים, מינוס מבית הדין (נגד מוביל ברור).</li><li>כולם נתקעו סיבוב שלם: נהפך קלף חדש. מי שמגיע ל-15 קלפים יוצא. כל שחקן אפשר להגיד פעם אחת. הראשון שנגמרים לו הקלפים מנצח.</li></ol></div>
+  <div class="box"><h2>החוקים בקצרה</h2><ol><li>כל אחד מקבל 6 קלפים. על השולחן 3 קלפים.</li><li>בתורך: אומרים שחקן שמתאים לכל 3 הקלפים שעל השולחן, ואז מניחים קלף מהיד על אחת הערימות. זו המלכודת לבא בתור.</li><li>נתקעת: לוקח 1 ולא מניח. השולחן עובר כמו שהוא לבא. תשובה שגויה: לוקח 2.</li><li>קלף +2: מי שנתקע עליו לוקח 2. ענית? אפשר להניח עוד +2 ולגלגל +4 הלאה.</li><li>קלפי פעולה: חומה (נגד מלכודת או כולם עונים), חילוף, כולם עונים (מי שנתקע לוקח 1 ואתה זורק 1), מינוס מבית הדין (נגד מוביל ברור), כרטיס שופט (מונח הפוך, הראשון שנתקע לוקח 1-3), VAR (נדיר).</li><li>כולם נתקעו סיבוב שלם: נהפך קלף חדש. מי שמגיע ל-15 קלפים יוצא. כל שחקן אפשר להגיד פעם אחת. הראשון שנגמרים לו הקלפים מנצח.</li></ol></div>
   <p class="mut">מאגר: ${PL.length} שחקנים מוויקידאטה (${new Date(DB.t).toLocaleDateString('he-IL')}). חסרים בו שחקנים, בעיקר צעירים. <a href="#" id="rebuild" style="color:var(--y)">לבנות מחדש</a> · <a href="#" id="shareh" style="color:var(--y)">📤 שלח את יומן המשחק האחרון</a></p>`;
-  $('#go').onclick=()=>{O=Object.assign(O,{bots:+$('#bots').value,lv:+$('#lv').value,sec:+$('#sec').value,extreme:$('#extreme').checked,showAns:$('#showAns').checked,pace:+$('#pace').value});ls.set('opts',O);newGame()};
+  $('#go').onclick=()=>{O=Object.assign(O,{bots:+$('#bots').value,lv:+$('#lv').value,sec:+$('#sec').value,extreme:$('#extreme').checked,showAns:$('#showAns').checked,pace:+$('#pace').value,allv:$('#allv').value});ls.set('opts',O);newGame()};
   $('#shareh').onclick=e=>{e.preventDefault();shareLast()};
   $('#rebuild').onclick=e=>{e.preventDefault();localStorage.removeItem(DBKEY);boot()}}
 let timerI=null;
@@ -389,11 +400,11 @@ function render(){if(!G)return;clearInterval(timerI);const me=G.pl[0],my=G.cur==
   let top='';
   if(G.over!=null)top=`<div class="msg big">${G.over===0?'🏆 ניצחת!':G.over<0?'יצאת בחוק הרחמים':'🏆 '+esc(G.pl[G.over].nm)+' ניצח/ה'}</div><div class="row"><button id="again">משחק חדש</button><button class="sec" id="menu">הגדרות</button><button class="sec" id="share">📤 שלח את היומן</button></div><p class="mut">${G.pl.map(p=>esc(p.nm)+': '+(p.turns||0)+' תורות').join(' · ')}</p>`;
   else if(G.ui){const u=G.ui;top=`<div class="box">${u.k==='used'?`<b>${esc(u.s)}</b> כבר נאמר במשחק הזה.`:u.k==='nofit'?`לפי המאגר, <b>${esc(u.p)}</b> לא מתאים ל: ${esc(u.miss.join(', '))}.`:`לא מצאתי את <b>${esc(u.s)}</b> במאגר.`}<div class="row" style="margin-top:8px">${u.k!=='used'?`<button id="uok">אני בטוח, קבל</button>`:''}<button class="red" id="ubad">טעיתי (לוקח ${O.trap?G.tpen+1:2})</button>${u.k==='used'?`<button class="sec" id="uretry">לנסות שם אחר</button>`:''}</div></div>`}
-  else if(ASK){top=`<div class="box"><div class="msg">${esc(ASK.title)}${ASK.k>1?' ('+ASK.got+'/'+ASK.k+')':''}</div><input id="aname" placeholder="שם השחקן" autocomplete="off"><div class="row"><button id="asend">שלח</button><button class="red" id="agive">אין לי</button></div></div>`}
+  else if(ASK){top=`<div class="box"><div class="msg">${esc(ASK.title)}${ASK.k>1?' ('+ASK.got+'/'+ASK.k+')':''}</div><input id="aname" placeholder="שם השחקן" autocomplete="off"><div class="row"><button id="asend">שלח</button><button class="red" id="agive">אין לי</button>${ASK.wall?'<button class="sec" id="awall">🧱 חומה (פטור)</button>':''}</div></div>`}
   else if(G.phase==='steal'){top=`<div class="msg">🥷 גניבה! יש לך קלף זהה לאחד שעל השולחן. בחר אותו, הנח על הערימה הזהה וענה (8 שניות)</div>`}
-  else if(trapAns){top=`<div class="box"><div class="msg">${G.tneed===2?`+2! תגיד 2 שחקנים שמתאימים לשולחן (${G.tgot}/2). על כל שם חסר לוקחים 1`:`התור שלך: תגיד שחקן שמתאים לשולחן ${G.tpen>1?`(+${G.tpen} עליך! נתקעת = לוקח ${G.tpen}. ענית ויש לך +2? תגלגל הלאה)`:''}`}</div><input id="tname" placeholder="שם השחקן" autocomplete="off"><div class="row"><button id="tsend">שלח</button><button class="red" id="tpass">נתקעתי (לוקח ${G.tneed===2?2-G.tgot:G.tpen})</button></div>${canWall(0)||hasA(0,'#SWAP')?`<div class="row" style="margin-top:6px">${canWall(0)?'<button class="sec" id="twall">🧱 חומה</button>':''}${hasA(0,'#SWAP')?'<button class="sec" id="tswap">🔄 חילוף</button>':''}</div>`:''}</div>`}
+  else if(trapAns){top=`<div class="box"><div class="msg">${G.tneed===2?`+2! תגיד 2 שחקנים שמתאימים לשולחן (${G.tgot}/2). על כל שם חסר לוקחים 1`:`התור שלך: תגיד שחקן שמתאים לשולחן ${G.tpen>1?`(+${G.tpen} עליך! נתקעת = לוקח ${G.tpen}. ענית ויש לך +2? תגלגל הלאה)`:''}`}</div><input id="tname" placeholder="שם השחקן" autocomplete="off"><div class="row"><button id="tsend">שלח</button><button class="red" id="tpass">נתקעתי (לוקח ${G.tneed===2?2-G.tgot:G.tpen})</button></div>${canWall(0)||hasA(0,'#SWAP')||(hasA(0,'#VAR')&&varTarget(0)>=0)?`<div class="row" style="margin-top:6px">${canWall(0)?'<button class="sec" id="twall">🧱 חומה</button>':''}${hasA(0,'#SWAP')?'<button class="sec" id="tswap">🔄 חילוף</button>':''}${hasA(0,'#VAR')&&varTarget(0)>=0?'<button class="sec" id="tvar">🎥 VAR</button>':''}</div>`:''}</div>`}
   else if(my&&O.trap&&G.tphase==='swap'){top=`<div class="msg">חילוף: שלפת <b>${CD[G.swapC].l}</b>. בחר ערימה (מהבהבות) להניח אותו במקומה.</div>`}
-  else if(trapPlaceMode){top=`<div class="msg">${O.plus2==='roll'&&G.tacc?`הנח קלף +2 כדי לגלגל +${G.tacc+2} לבא בתור, או קלף רגיל כדי לעצור את הגלגול.`:'עכשיו הנח מלכודת: בחר קלף מהיד וערימה. הבא בתור יצטרך לענות על השולחן החדש.'}</div>${hasA(0,'#ALL')||canMinus(0)?`<div class="row" style="margin-top:6px">${hasA(0,'#ALL')?'<button class="sec" id="tall">📣 כולם עונים</button>':''}${canMinus(0)?`<button class="sec" id="tminus">⚖️ מינוס על ${esc(G.pl[minusTarget(0)].nm)}</button>`:''}</div>`:''}`}
+  else if(trapPlaceMode){top=`<div class="msg">${O.plus2==='roll'&&G.tacc?`הנח קלף +2 כדי לגלגל +${G.tacc+2} לבא בתור, או קלף רגיל כדי לעצור את הגלגול.`:(G.allPend?'📣 כולם עונים מוכן: הנח עכשיו מלכודת, וכל היריבים יצטרכו לענות עליה.':'עכשיו הנח מלכודת: בחר קלף מהיד וערימה. הבא בתור יצטרך לענות על השולחן החדש.')}</div>${(hasA(0,'#ALL')&&!G.allPend)||canMinus(0)||hasJ(0)?`<div class="row" style="margin-top:6px">${hasA(0,'#ALL')&&!G.allPend?'<button class="sec" id="tall">📣 כולם עונים</button>':''}${canMinus(0)?`<button class="sec" id="tminus">⚖️ מינוס על ${esc(G.pl[minusTarget(0)].nm)}</button>`:''}${hasJ(0)?'<button class="sec" id="tjudge">🂠 כרטיס שופט</button>':''}</div>`:''}`}
   else if(my&&O.trap){top=`<div class="msg">…</div>`}
   else if(my){top=`<div class="msg">${G.plus?`אתה תחת +${G.plus}! הנח קלף +2 עם תשובה כדי להעביר, או קח ${G.plus}.`:UI.sel==null?'התור שלך: בחר קלף מהיד':'בחר ערימה (הערימות שמהבהבות)'}</div>`}
   const stealMode=G.phase==='steal';
@@ -406,7 +417,7 @@ function render(){if(!G)return;clearInterval(timerI);const me=G.pl[0],my=G.cur==
   let actBox='';if(my&&!O.trap&&selC&&selC[0]==='#'){if(selC==='#CANCEL')actBox=`<div class="box">ביטול מופעל אוטומטית כשמגיע אליך עונש.</div>`;else if(selC==='#SNEAKY')actBox=`<div class="box">ערמומי: בחר גם קלף קטגוריה מהיד, ערימה ויריב.<div class="row" style="margin-top:6px">${alive().filter(j=>j).map(j=>`<button class="sec" data-tgt="${j}" ${UI.tgt===j?'style="outline:3px solid var(--y)"':''}>${G.pl[j].av} ${esc(G.pl[j].nm)}</button>`).join('')}</div><button id="playAct" style="margin-top:8px" ${UI.sneakCat!=null&&UI.pile!=null&&UI.tgt!=null?'':'disabled'}>שחק ערמומי</button></div>`;else actBox=`<div class="box">${esc(ACTS[selC][1])}${selC==='#PENALTY'?`<div class="row" style="margin-top:6px">${alive().filter(j=>j).map(j=>`<button class="sec" data-tgt="${j}" ${UI.tgt===j?'style="outline:3px solid var(--y)"':''}>${G.pl[j].av} ${esc(G.pl[j].nm)}</button>`).join('')}</div>`:''}<button id="playAct" style="margin-top:8px" ${selC==='#PENALTY'&&UI.tgt==null?'disabled':''}>שחק</button></div>`}
   const hand=me.h.map((c,hi)=>card(c,`data-h="${hi}"`,(UI.sel===hi||UI.sneakCat===hi)?'sel':'')).join('');
   app.innerHTML=`<div class="topbar"><button class="sec sm" id="quit">✕</button><span>קלפים בקופה: ${G.deck.length}</span></div>
-  <div class="felt"><div class="opps">${opps}</div><div class="rvslot">${rv||`<div class="idle">${G.over==null?(G.cur===0?(O.trap?"⬇️ התור שלך":"⬇️ התור שלך: בחר קלף"):esc(G.pl[G.cur].nm)+" חושב/ת…"):""}</div>`}</div><div class="grid piles">${piles}</div></div>
+  <div class="felt"><div class="opps">${opps}</div><div class="rvslot">${rv||`<div class="idle">${G.over==null?(G.cur===0?(O.trap?"⬇️ התור שלך":"⬇️ התור שלך: בחר קלף"):esc(G.pl[G.cur].nm)+" חושב/ת…"):""}</div>`}</div><div class="grid piles">${piles}</div>${G.judges&&G.judges.length?`<div class="mut" style="text-align:center;margin-top:4px">🂠 כרטיס שופט הפוך ×${G.judges.length} · הראשון שנתקע הופך אותו</div>`:''}</div>
   ${top}${timer}${answerBox}${actBox}
   ${my&&!O.trap&&UI.sel==null?`<div class="row" style="margin-top:8px"><button class="red" id="pass">${G.plus?'קח '+G.plus:'נתקעתי (לוקח 1)'}</button></div>`:''}
   ${G.hint?`<p class="mut">${esc(G.hint)}</p>`:''}
@@ -418,10 +429,10 @@ function render(){if(!G)return;clearInterval(timerI);const me=G.pl[0],my=G.cur==
   const f=$('#name')||$('#aname')||$('#tname');if(f)f.focus({preventScroll:true})}
 function prev(){const t=G.table.slice();t[UI.pile]=G.pl[0].h[UI.sel];return t.map(c=>CD[c].l)}
 function humanPass(){G.hint='';if(G.plus){const n=G.plus;G.plus=0;penalize(0,n,'+'+n);render();return later(endTurn,700)}stuck(0)}
-function trapStuck(){if(G.cur!==0||G.tphase!=='ans')return;G.tphase='wait';if(O.showAns){const a=freeAnswers(G.table).slice(0,5).map(nm);G.hint=a.length?'תשובות שהיו: '+a.join(', '):'לא היו תשובות במאגר לשולחן הזה'}log('נתקעת');const me=G.pl[0];me.st=me.st||{a:0,s:0};me.st.s++;G.streak++;penalize(0,G.tneed===2?2-G.tgot:G.tpen,'נתקעת');render();later(endTurn,900)}
-function toPlace(){G.streak=0;G.tphase='place';G.deadline=Date.now()+O.sec*1000;if(!trapOptions(0).length&&!hasA(0,'#ALL')&&!canMinus(0)){G.plus=0;const me=G.pl[0];if(me.h.length&&me.h.every(c=>c[0]==='#')){const a=me.h[0];dropA(0,a);log('אין קלף קטגוריה להניח · זרקת '+ACTS[a][0]);say(0,'זורק '+ACTS[a][0])}else if(me.h.length)log('אין לך קלף להניח');render();return later(endTurn,700)}render()}
+function trapStuck(){if(G.cur!==0||G.tphase!=='ans')return;G.tphase='wait';if(O.showAns){const a=freeAnswers(G.table).slice(0,5).map(nm);G.hint=a.length?'תשובות שהיו: '+a.join(', '):'לא היו תשובות במאגר לשולחן הזה'}log('נתקעת');const me=G.pl[0];me.st=me.st||{a:0,s:0};me.st.s++;G.streak++;penalize(0,(G.tneed===2?2-G.tgot:G.tpen)+judgeHit(0),'נתקעת');render();later(endTurn,900)}
+function toPlace(){G.streak=0;G.tphase='place';G.deadline=Date.now()+O.sec*1000;if(!trapOptions(0).length&&!(hasA(0,'#ALL')&&O.allv!=='trap')&&!canMinus(0)&&!hasJ(0)){G.allPend=false;G.plus=0;const me=G.pl[0];if(me.h.length&&me.h.every(c=>c[0]==='#')){const a=me.h[0];dropA(0,a);log('אין קלף קטגוריה להניח · זרקת '+ACTS[a][0]);say(0,'זורק '+ACTS[a][0])}else if(me.h.length)log('אין לך קלף להניח');render();return later(endTurn,700)}render()}
 function trapAuto(){let o=trapOptions(0);if(!o.length){G.plus=0;G.tphase='wait';return endTurn()}const b=o[rnd(o.length)];trapDo(b.hi,b.pi)}
-function trapDo(hi,pi){if(G.tphase!=='place'||hi==null)return;G.tphase='wait';G.hint='';const c=place(0,hi,pi);anim(0,pi);afterPlace(0,c);log('הנחת '+CD[c].l+(CD[c].p2?' (+2)':''));render();later(endTurn,500)}
+function trapDo(hi,pi){if(G.tphase!=='place'||hi==null)return;G.tphase='wait';G.hint='';const c=place(0,hi,pi);anim(0,pi);afterPlace(0,c);log('הנחת '+CD[c].l+(CD[c].p2?' (+2)':''));render();if(G.allPend&&hasA(0,'#ALL')){G.allPend=false;return later(()=>doAll(0,()=>{if(G.over!=null)return;later(endTurn,400)}),500)}G.allPend=false;later(endTurn,500)}
 function bind(){const me=G.pl[0];
   app.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{const hi=+e.dataset.h,c=me.h[hi];if(G.phase==='steal'){UI.sel=hi;UI.pile=null;return render()}if(G.cur!==0||G.over!=null||ASK||G.ui)return;
     if(O.trap){if(G.tphase!=='place'||c[0]==='#')return;UI.sel=UI.sel===hi?null:hi;return render()}
@@ -433,14 +444,14 @@ function bind(){const me=G.pl[0];
   on('again',newGame);on('share',shareLast);on('menu',()=>{G=null;home()});on('quit',()=>{G=null;home()});
   on('pass',humanPass);on('cancelSel',()=>{UI.sel=null;UI.pile=null;render()});
   const enter=(id,btn)=>{const e=$('#'+id);if(e)e.onkeydown=k=>{if(k.key==='Enter')$('#'+btn).click()}};enter('name','send');enter('aname','asend');enter('tname','tsend');
-  on('tpass',trapStuck);on('twall',()=>{if(!canWall(0)||G.tphase!=='ans')return;if(doWall(0))return render();G.tphase='wait';G.streak++;render();later(endTurn,900)});on('tswap',()=>{const c=swapDraw();if(!c)return;dropA(0,'#SWAP');G.swapC=c;log('שיחקת חילוף 🔄 · שלפת '+CD[c].l);G.tphase='swap';render()});on('tall',()=>{if(G.tphase!=='place')return;G.tphase='wait';doAll(0,()=>{if(G.over!=null)return;toPlace()})});on('tminus',()=>{if(!canMinus(0)||G.tphase!=='place')return;doMinus(0);toPlace()});on('tsend',()=>{const v=$('#tname').value.trim();if(!v)return;judge(v,G.table,null,w=>{G.ui=null;G.hint='';say(0,w);log('אמרת: '+w);const me=G.pl[0];me.st=me.st||{a:0,s:0};me.st.a++;G.tgot=(G.tgot||0)+1;if(G.tneed===2&&G.tgot<2)return render();toPlace()},()=>{G.ui=null;G.tphase='wait';G.streak++;penalize(0,G.tpen+1,'תשובה שגויה');render();later(endTurn,900)})});
+  on('tpass',trapStuck);on('twall',()=>{if(!canWall(0)||G.tphase!=='ans')return;if(doWall(0))return render();G.tphase='wait';G.streak++;render();later(endTurn,900)});on('tswap',()=>{const c=swapDraw();if(!c)return;dropA(0,'#SWAP');G.swapC=c;log('שיחקת חילוף 🔄 · שלפת '+CD[c].l);G.tphase='swap';render()});on('tall',()=>{if(G.tphase!=='place')return;if(O.allv==='trap'){if(!trapOptions(0).length)return;G.allPend=true;return render()}G.tphase='wait';doAll(0,()=>{if(G.over!=null)return;toPlace()})});on('tjudge',()=>{if(G.tphase!=='place')return;playJudge(0);toPlace()});on('tvar',()=>{if(G.tphase!=='ans'||!hasA(0,'#VAR')||varTarget(0)<0)return;G.tphase='wait';G.hint='';doVar(0,()=>{if(G.over!=null)return;toPlace()})});on('tminus',()=>{if(!canMinus(0)||G.tphase!=='place')return;doMinus(0);toPlace()});on('tsend',()=>{const v=$('#tname').value.trim();if(!v)return;judge(v,G.table,null,w=>{G.ui=null;G.hint='';say(0,w);log('אמרת: '+w);const me=G.pl[0];me.st=me.st||{a:0,s:0};me.st.a++;G.tgot=(G.tgot||0)+1;if(G.tneed===2&&G.tgot<2)return render();toPlace()},()=>{G.ui=null;G.tphase='wait';G.streak++;penalize(0,G.tpen+1,'תשובה שגויה');render();later(endTurn,900)})});
   on('send',()=>{const s=$('#name').value.trim();if(!s)return;const steal=G.phase==='steal';const pi=UI.pile,hi=UI.sel;const t=G.table.slice();t[pi]=me.h[hi];
     const ok=w=>{G.ui=null;G.hint='';const c=place(0,hi,pi);anim(0,pi);say(0,w);log((steal?'🥷 גנבת עם ':'הנחת ')+CD[c].l+' ואמרת: '+w);if(steal){G.phase='turn';if(checkEnd(0))return;return endTurn()}if(G.plus){G.plus+=2;log('מעביר/ה +'+G.plus)}else if(CD[c].p2){G.plus=2;log('+2! הבא בתור צריך להעביר או לקחת')}endTurn()};
     const bad=()=>{G.ui=null;if(steal){G.phase='turn';penalize(0,2,'גניבה שגויה');return endTurn()}if(G.plus){const n=G.plus;G.plus=0;penalize(0,n+2,'תשובה שגויה תחת +'+n);return endTurn()}penalize(0,2,'תשובה שגויה');endTurn()};
     judge(s,t,pi,ok,bad)});
   on('uok',()=>{const u=G.ui;G.ui=null;u.onOk()});on('ubad',()=>{const u=G.ui;G.ui=null;u.onBad()});on('uretry',()=>{G.ui=null;render()});
   on('asend',()=>{const s=$('#aname').value.trim();if(!s)return;const t=G.table;const A=ASK;judge(s,t,null,w=>{G.ui=null;A.got++;log('אמרת: '+w);if(A.got>=A.k)A.done();else render()},()=>{G.ui=null;A.done()})});
-  on('agive',()=>ASK.done());
+  on('agive',()=>ASK.done());on('awall',()=>ASK&&ASK.useWall());
   on('playAct',()=>{const c=me.h[UI.sel];if(c==='#PENALTY'){const tgt=UI.tgt;G.disc.push(me.h.splice(UI.sel,1)[0]);log('שיחקת פנדל ⚽ נגד '+G.pl[tgt].nm);UI={};return duel(0,tgt,()=>endTurn())}
     if(c==='#ALL2'){G.disc.push(me.h.splice(UI.sel,1)[0]);log('שיחקת כולם 2 📣');UI={};return all2(0,()=>endTurn())}
     if(c==='#SNEAKY'){const cat=me.h[UI.sneakCat],tgt=UI.tgt,pi=UI.pile;const idx=[UI.sel,UI.sneakCat].sort((a,b)=>b-a);G.disc.push(G.table[pi]);G.table[pi]=cat;idx.forEach(k=>{const x=me.h.splice(k,1)[0];if(x!==cat)G.disc.push(x)});log('שיחקת ערמומי 🦊 עם '+CD[cat].l+' על '+G.pl[tgt].nm);UI={};if(checkEnd(0))return;return forceAnswer(tgt,1,2,'ערמומי',()=>endTurn())}});
@@ -451,6 +462,7 @@ async function boot(){let db=null;try{db=JSON.parse(localStorage.getItem(DBKEY)|
     try{db=await buildDB((t,p)=>{$('#pt').textContent=t;$('#pb').style.width=p+'%'})}catch(e){app.innerHTML=`<h1>פאס!</h1><div class="msg">לא הצלחתי לטעון את המאגר מוויקידאטה. בדוק חיבור ונסה שוב.</div><button onclick="location.reload()">נסה שוב</button>`;return}}
   loadDB(db);home()}
 boot();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
 </body>
