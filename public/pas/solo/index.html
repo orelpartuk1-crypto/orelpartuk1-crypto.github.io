@@ -234,7 +234,7 @@ function answers(t){const key=t.slice().sort().join('+');if(ansCache.has(key))re
 // ---------------- game state ----------------
 const LV=[['מתחיל',25],['אוהד מזדמן',60],['אוהד',250],['שרוף',900],['מאסטר',1e9]];
 const ls={get:(k,d)=>{try{const v=localStorage.getItem('pas_solo_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('pas_solo_'+k,JSON.stringify(v))}catch(e){}}};
-let O=Object.assign({bots:2,lv:2,need:3,deal:24,sec:60,actions:true,extreme:false,showAns:true,name:'',pace:2,trap:false},ls.get('opts',{}));
+let O=Object.assign({bots:2,lv:2,need:3,deal:24,sec:60,actions:true,extreme:false,showAns:true,name:'',pace:2,trap:false,trapMin:5,plus2:'pen'},ls.get('opts',{}));
 let G=null,UI={sel:null,pile:null,busy:false};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -263,10 +263,14 @@ function subsets(t){const n=need();if(n>=3)return[t];const r=[];if(n===2){for(le
 // answers valid for a table given "need": player must fit some subset containing the played pile (if pi given)
 function validFor(p,t,pi){return subsets(t).some(s=>(pi==null||s.includes(t[pi]))&&fits(p,s))}
 function freeAnswers(t,pi){const seen=new Set(),r=[];subsets(t).forEach(s=>{if(pi!=null&&!s.includes(t[pi]))return;answers(s).forEach(p=>{if(!G.used.has(p.i)&&!seen.has(p.i)){seen.add(p.i);r.push(p)}})});return r}
-function checkEnd(i){const p=G.pl[i];if(!p.h.length){G.over=i;log('🏆 '+p.nm+' ניצח/ה!');render();return true}
+function saveGame(){try{const L=JSON.parse(localStorage.getItem('pas_solo_games')||'[]');const st=G.pl.map(p=>p.nm+': תורות '+(p.turns||0)+(p.st?', תשובות '+p.st.a+', נתקע '+p.st.s:'')+', קלפים בסוף '+p.h.length).join(' | ');
+  L.unshift({t:new Date().toLocaleString('he-IL'),o:{bots:O.bots,lv:LV[O.lv][0],trap:O.trap,trapMin:O.trapMin,plus2:O.plus2,deal:O.deal,sec:O.sec},win:G.over>=0?G.pl[G.over].nm:'-',st,log:G.log.slice().reverse()});localStorage.setItem('pas_solo_games',JSON.stringify(L.slice(0,10)))}catch(e){}}
+function gameText(g){return `משחק ${g.t}\nהגדרות: ${JSON.stringify(g.o)}\nמנצח: ${g.win}\n${g.st}\n---\n${g.log.join('\n')}`}
+async function shareLast(){const L=JSON.parse(localStorage.getItem('pas_solo_games')||'[]');if(!L.length)return alert('אין עדיין משחק שמור');const t=gameText(L[0]);try{if(navigator.share){await navigator.share({title:'יומן משחק',text:t});return}}catch(e){}try{await navigator.clipboard.writeText(t);alert('היומן הועתק. הדבק אותו בצ׳אט')}catch(e){prompt('העתק את היומן:',t)}}
+function checkEnd(i){const p=G.pl[i];if(!p.h.length){G.over=i;log('🏆 '+p.nm+' ניצח/ה!');saveGame();render();return true}
   alive().forEach(j=>{const q=G.pl[j];if(q.h.length>=G.mercy){G.out.add(j);G.disc.push(...q.h.splice(0));log(q.nm+' הגיע/ה ל-'+G.mercy+' קלפים ויצא/ה (חוק רחמים)')}});
-  const a=alive();if(a.length===1){G.over=a[0];log('🏆 '+G.pl[a[0]].nm+' ניצח/ה (נשאר/ה אחרון/ה)');render();return true}
-  if(G.out.has(0)&&!G.over){G.over=-1;log('יצאת מהמשחק בחוק הרחמים.');render();return true}
+  const a=alive();if(a.length===1){G.over=a[0];log('🏆 '+G.pl[a[0]].nm+' ניצח/ה (נשאר/ה אחרון/ה)');saveGame();render();return true}
+  if(G.out.has(0)&&!G.over){G.over=-1;log('יצאת מהמשחק בחוק הרחמים.');saveGame();render();return true}
   return false}
 function useName(p){G.used.add(p.i);G.usedN.unshift(p.he||p.en)}
 function nm(p){return p.he||p.en}
@@ -277,7 +281,7 @@ function anim(i,pi){G.anim={i,pi,done:false}}
 const later=(f,ms)=>setTimeout(()=>{if(G&&G.over==null)f()},ms);
 const botEnd=()=>later(endTurn,PACE());
 function startTurn(){if(G.over!=null)return;UI={sel:null,pile:null,busy:false};G.deadline=Date.now()+O.sec*1000;G.acted=false;const p=G.pl[G.cur];
-  if(O.trap){G.tpen=1+(G.plus?2:0);G.plus=0;G.tphase='ans'}
+  G.pl[G.cur].turns=(G.pl[G.cur].turns||0)+1;if(O.trap){const two=O.plus2==='two'&&G.plus;G.tneed=two?2:1;G.tgot=0;G.tpen=two?1:1+(G.plus?2:0);G.plus=0;G.tphase='ans'}
   render();if(p.bot)setTimeout(()=>{if(G&&G.over==null)botTurn()},Math.round(PACE()*.55)+rnd(700))}
 function endTurn(){if(checkEnd(G.cur))return;G.cur=nextIdx(G.cur);startTurn()}
 function penalize(i,n,why){const p=G.pl[i];const ci=p.h.indexOf('#CANCEL');if(ci>=0){G.disc.push(p.h.splice(ci,1)[0]);log(p.nm+' שיחק/ה ביטול ✋ ('+why+')');say(i,'ביטול ✋');return false}draw(p,n);log(p.nm+' לוקח/ת '+n+' ('+why+')');say(i,why+' · לוקח/ת '+n,'bad');return true}
@@ -301,10 +305,11 @@ function botTurn(){if(G.over!=null)return;const i=G.cur,p=G.pl[i];G.acted=true;
 function pickVictim(i){const a=alive().filter(j=>j!==i);a.sort((x,y)=>G.pl[x].h.length-G.pl[y].h.length);return a[0]}
 // ---------- trap mode: answer the table the previous player left, then set a trap ----------
 function trapOptions(i){const p=G.pl[i],c=[];p.h.forEach((x,hi)=>{if(x[0]==='#')return;for(let pi=0;pi<3;pi++){const t=G.table.slice();t[pi]=x;if(!legalTable(t))continue;c.push({hi,pi,n:freeAnswers(t).length})}});return c}
-function trapPlace(i){const c=trapOptions(i);if(!c.length)return null;let z=c.filter(x=>x.n>=3);if(!z.length)z=c;if(O.lv>=2)z.sort((a,b)=>a.n-b.n);else shuffle(z);return z[0]}
-function botTrap(i){const p=G.pl[i];const a=freeAnswers(G.table).filter(x=>p.k(x));
-  if(a.length){const x=a[rnd(Math.min(3,a.length))];useName(x);say(i,nm(x));reveal(i,null,nm(x),'');log(p.nm+' ענה/תה: '+nm(x))}
-  else{log(p.nm+' נתקע/ה');penalize(i,G.tpen,'נתקע/ה');reveal(i,null,'נתקע/ה 😬','לוקח/ת '+G.tpen)}
+function trapPlace(i){const c=trapOptions(i);if(!c.length)return null;let z=c.filter(x=>x.n>=(O.trapMin||5));if(!z.length)z=c;if(O.lv>=2)z.sort((a,b)=>a.n-b.n);else shuffle(z);return z[0]}
+function botTrap(i){const p=G.pl[i];const a=freeAnswers(G.table).filter(x=>p.k(x));const k=G.tneed||1;
+  const got=a.slice(0,k);got.forEach(useName);p.st=p.st||{a:0,s:0};
+  if(got.length){const t=got.map(nm).join(' + ');say(i,t);reveal(i,null,t,'');log(p.nm+' ענה/תה: '+t);p.st.a+=got.length}
+  if(got.length<k){const pen=k===2?k-got.length:G.tpen;p.st.s++;log(p.nm+' נתקע/ה');penalize(i,pen,'נתקע/ה');if(!got.length)reveal(i,null,'נתקע/ה 😬','לוקח/ת '+pen)}
   render();later(()=>{const b=trapPlace(i);if(b){const c=place(i,b.hi,b.pi);anim(i,b.pi);if(CD[c].p2)G.plus=2;log(p.nm+' הניח/ה '+CD[c].l+(CD[c].p2?' (+2)':''));if(CD[c].p2)say(i,'+2 עליך!')}G.reveal=null;render();later(endTurn,Math.round(PACE()*.7))},PACE())}
 // ---------- stuck + steal ----------
 function stuck(i){const p=G.pl[i];log(p.nm+' נתקע/ה');
@@ -341,17 +346,20 @@ function home(msg){const o=(id,lab,arr,v)=>`<label>${lab}<br><select id="${id}">
   <div class="box">${o('bots','כמה יריבים',[[1,1],[2,2],[3,3],[4,4],[5,5]].map(([a,b])=>[a+' יריבים',b]),O.bots)}
   ${o('lv','רמת המחשב',LV.map((l,i)=>[l[0]+(l[1]<1e8?' (מכיר כ-'+l[1]+' שחקנים)':' (מכיר את כל המאגר)'),i]),O.lv)}
   ${o('need','התשובה צריכה להתאים ל',[['כל 3 הקלפים',3],['2 קלפים (הקלף ששמת + עוד אחד)',2]],O.need)}
-  ${o('deal','קלפים מחולקים בסך הכול',[[24,24],[30,30],[36,36]].map(([a,b])=>[a,b]),O.deal)}
+  ${o('deal','קלפים מחולקים בסך הכול',[[18,'18 (6 לכל אחד ב-3 שחקנים)'],[24,24],[30,30],[36,36]].map(([a,b])=>[b,a]),O.deal)}
   ${o('sec','זמן לתור',[[30,30],[45,45],[60,60],[90,90],[0,'0']].map(([a,b])=>[b==='0'?'בלי שעון':a+' שניות',b]),O.sec)}
   ${o('pace','קצב המחשב',[['איטי (קל לעקוב)',1],['רגיל',2],['מהיר',3]],O.pace)}
   <label><input type="checkbox" id="trap" ${O.trap?'checked':''} style="width:auto"> <b>ניסוי: מצב מלכודת</b> · עונים על השולחן שהשחקן הקודם השאיר, ואז מניחים קלף שיקשה על הבא (בלי קלפי פעולה וגניבה)</label>
+  ${o('trapMin','מצב מלכודת: כמה קשות המלכודות של המחשב',[['קשות מאוד (לפחות 3 תשובות במאגר)',3],['קשות (לפחות 5)',5],['בינוניות (לפחות 10)',10],['נוחות (לפחות 20)',20]],O.trapMin)}
+  ${o('plus2','מצב מלכודת: קלף +2',[['אם נתקעים לוקחים 3',"pen"],['צריך להגיד 2 שחקנים (כל חסר = 1)',"two"]],O.plus2)}
   <label><input type="checkbox" id="actions" ${O.actions?'checked':''} style="width:auto"> קלפי פעולה (ביטול, פנדל, כולם 2, ערמומי)</label>
   <label><input type="checkbox" id="extreme" ${O.extreme?'checked':''} style="width:auto"> להוסיף קלפי אקסטרים</label>
   <label><input type="checkbox" id="showAns" ${O.showAns?'checked':''} style="width:auto"> כשנתקעים, להראות אילו תשובות היו</label>
   <button id="go" style="width:100%;font-size:20px;margin-top:8px">התחל משחק</button></div>
   <div class="box"><h2>החוקים בקצרה</h2><ol><li>בתור: מניחים קלף מהיד על אחת מ-3 הערימות ואומרים שחקן שמתאים לשולחן.</li><li>נתקעת: לוקח 1. תשובה שגויה: לוקח 2.</li><li>קלף עם +2: הבא חייב להניח קלף +2 עם תשובה ולהעביר הלאה, או לקחת הכול.</li><li>גניבה: כשמישהו נתקע, מי שיש לו קלף זהה לאחד שעל השולחן יכול להניח אותו מיד ולענות.</li><li>מי שמגיע ל-9 קלפים יותר ממה שקיבל יוצא (חוק רחמים).</li><li>כל שחקן אפשר להגיד פעם אחת. הראשון שנגמרים לו הקלפים מנצח.</li></ol></div>
-  <p class="mut">מאגר: ${PL.length} שחקנים מוויקידאטה (${new Date(DB.t).toLocaleDateString('he-IL')}). חסרים בו שחקנים, בעיקר צעירים. <a href="#" id="rebuild" style="color:var(--y)">לבנות מחדש</a></p>`;
-  $('#go').onclick=()=>{O={bots:+$('#bots').value,lv:+$('#lv').value,need:+$('#need').value,deal:+$('#deal').value,sec:+$('#sec').value,actions:$('#actions').checked,extreme:$('#extreme').checked,showAns:$('#showAns').checked,name:O.name,pace:+$('#pace').value,trap:$('#trap').checked};ls.set('opts',O);newGame()};
+  <p class="mut">מאגר: ${PL.length} שחקנים מוויקידאטה (${new Date(DB.t).toLocaleDateString('he-IL')}). חסרים בו שחקנים, בעיקר צעירים. <a href="#" id="rebuild" style="color:var(--y)">לבנות מחדש</a> · <a href="#" id="shareh" style="color:var(--y)">📤 שלח את יומן המשחק האחרון</a></p>`;
+  $('#go').onclick=()=>{O={bots:+$('#bots').value,lv:+$('#lv').value,need:+$('#need').value,deal:+$('#deal').value,sec:+$('#sec').value,actions:$('#actions').checked,extreme:$('#extreme').checked,showAns:$('#showAns').checked,name:O.name,pace:+$('#pace').value,trap:$('#trap').checked,trapMin:+$('#trapMin').value,plus2:$('#plus2').value};ls.set('opts',O);newGame()};
+  $('#shareh').onclick=e=>{e.preventDefault();shareLast()};
   $('#rebuild').onclick=e=>{e.preventDefault();localStorage.removeItem(DBKEY);boot()}}
 let timerI=null;
 function render(){if(!G)return;clearInterval(timerI);const me=G.pl[0],my=G.cur===0&&G.over==null&&!ASK&&!G.ui&&G.phase==='turn';
@@ -360,11 +368,11 @@ function render(){if(!G)return;clearInterval(timerI);const me=G.pl[0],my=G.cur==
   const av=i=>{const p=G.pl[i];return`<div class="av ${i===G.cur&&G.over==null?'on':''} ${G.out.has(i)?'out':''}" data-av="${i}"><div class="face">${p.av}<span class="cnt">${G.out.has(i)?'✕':p.h.length}</span></div><div class="pn">${esc(p.nm)}</div>${bubble(i)}</div>`};
   const opps=G.pl.map((_,i)=>i).filter(i=>i).map(av).join('');
   let top='';
-  if(G.over!=null)top=`<div class="msg big">${G.over===0?'🏆 ניצחת!':G.over<0?'יצאת בחוק הרחמים':'🏆 '+esc(G.pl[G.over].nm)+' ניצח/ה'}</div><div class="row"><button id="again">משחק חדש</button><button class="sec" id="menu">הגדרות</button></div>`;
+  if(G.over!=null)top=`<div class="msg big">${G.over===0?'🏆 ניצחת!':G.over<0?'יצאת בחוק הרחמים':'🏆 '+esc(G.pl[G.over].nm)+' ניצח/ה'}</div><div class="row"><button id="again">משחק חדש</button><button class="sec" id="menu">הגדרות</button><button class="sec" id="share">📤 שלח את היומן</button></div><p class="mut">${G.pl.map(p=>esc(p.nm)+': '+(p.turns||0)+' תורות').join(' · ')}</p>`;
   else if(G.ui){const u=G.ui;top=`<div class="box">${u.k==='used'?`<b>${esc(u.s)}</b> כבר נאמר במשחק הזה.`:u.k==='nofit'?`לפי המאגר, <b>${esc(u.p)}</b> לא מתאים ל: ${esc(u.miss.join(', '))}.`:`לא מצאתי את <b>${esc(u.s)}</b> במאגר.`}<div class="row" style="margin-top:8px">${u.k!=='used'?`<button id="uok">אני בטוח, קבל</button>`:''}<button class="red" id="ubad">טעיתי (לוקח ${O.trap?G.tpen+1:2})</button>${u.k==='used'?`<button class="sec" id="uretry">לנסות שם אחר</button>`:''}</div></div>`}
   else if(ASK){top=`<div class="box"><div class="msg">${esc(ASK.title)}${ASK.k>1?' ('+ASK.got+'/'+ASK.k+')':''}</div><input id="aname" placeholder="שם השחקן" autocomplete="off"><div class="row"><button id="asend">שלח</button><button class="red" id="agive">אין לי</button></div></div>`}
   else if(G.phase==='steal'){top=`<div class="msg">🥷 גניבה! יש לך קלף זהה לאחד שעל השולחן. בחר אותו, הנח על הערימה הזהה וענה (8 שניות)</div>`}
-  else if(trapAns){top=`<div class="box"><div class="msg">התור שלך: תגיד שחקן שמתאים לשולחן ${G.tpen>1?`(נתקעת? לוקח ${G.tpen}, כי היריב הניח +2)`:''}</div><input id="tname" placeholder="שם השחקן" autocomplete="off"><div class="row"><button id="tsend">שלח</button><button class="red" id="tpass">נתקעתי (לוקח ${G.tpen})</button></div></div>`}
+  else if(trapAns){top=`<div class="box"><div class="msg">${G.tneed===2?`+2! תגיד 2 שחקנים שמתאימים לשולחן (${G.tgot}/2). על כל שם חסר לוקחים 1`:`התור שלך: תגיד שחקן שמתאים לשולחן ${G.tpen>1?`(נתקעת? לוקח ${G.tpen}, כי היריב הניח +2)`:''}`}</div><input id="tname" placeholder="שם השחקן" autocomplete="off"><div class="row"><button id="tsend">שלח</button><button class="red" id="tpass">נתקעתי (לוקח ${G.tneed===2?2-G.tgot:G.tpen})</button></div></div>`}
   else if(trapPlaceMode){top=`<div class="msg">עכשיו הנח מלכודת: בחר קלף מהיד וערימה. הבא בתור יצטרך לענות על השולחן החדש.</div>`}
   else if(my){top=`<div class="msg">${G.plus?`אתה תחת +${G.plus}! הנח קלף +2 עם תשובה כדי להעביר, או קח ${G.plus}.`:UI.sel==null?'התור שלך: בחר קלף מהיד':'בחר ערימה (הערימות שמהבהבות)'}</div>`}
   const stealMode=G.phase==='steal';
@@ -389,7 +397,7 @@ function render(){if(!G)return;clearInterval(timerI);const me=G.pl[0],my=G.cur==
   const f=$('#name')||$('#aname')||$('#tname');if(f)f.focus({preventScroll:true})}
 function prev(){const t=G.table.slice();t[UI.pile]=G.pl[0].h[UI.sel];return t.map(c=>CD[c].l)}
 function humanPass(){G.hint='';if(G.plus){const n=G.plus;G.plus=0;penalize(0,n,'+'+n);render();return later(endTurn,700)}stuck(0)}
-function trapStuck(){if(O.showAns){const a=freeAnswers(G.table).slice(0,5).map(nm);G.hint=a.length?'תשובות שהיו: '+a.join(', '):'לא היו תשובות במאגר לשולחן הזה'}log('נתקעת');penalize(0,G.tpen,'נתקעת');toPlace()}
+function trapStuck(){if(O.showAns){const a=freeAnswers(G.table).slice(0,5).map(nm);G.hint=a.length?'תשובות שהיו: '+a.join(', '):'לא היו תשובות במאגר לשולחן הזה'}log('נתקעת');const me=G.pl[0];me.st=me.st||{a:0,s:0};me.st.s++;penalize(0,G.tneed===2?2-G.tgot:G.tpen,'נתקעת');toPlace()}
 function toPlace(){G.tphase='place';G.deadline=Date.now()+O.sec*1000;if(!trapOptions(0).length){log('אין לך קלף להניח');return later(endTurn,600)}render()}
 function trapAuto(){const o=trapOptions(0);if(!o.length)return endTurn();const b=o[rnd(o.length)];trapDo(b.hi,b.pi)}
 function trapDo(hi,pi){G.hint='';const c=place(0,hi,pi);anim(0,pi);if(CD[c].p2){G.plus=2;say(0,'+2 עליך!')}log('הנחת '+CD[c].l+(CD[c].p2?' (+2)':''));render();later(endTurn,500)}
@@ -401,10 +409,10 @@ function bind(){const me=G.pl[0];
   app.querySelectorAll('[data-pile]').forEach(e=>e.onclick=()=>{if(!e.classList.contains('go'))return;const pi=+e.dataset.pile;if(O.trap&&G.tphase==='place'&&G.cur===0){const hi=UI.sel;UI.sel=null;return trapDo(hi,pi)}UI.pile=pi;render()});
   app.querySelectorAll('[data-tgt]').forEach(e=>e.onclick=()=>{UI.tgt=+e.dataset.tgt;render()});
   const on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
-  on('again',newGame);on('menu',()=>{G=null;home()});on('quit',()=>{G=null;home()});
+  on('again',newGame);on('share',shareLast);on('menu',()=>{G=null;home()});on('quit',()=>{G=null;home()});
   on('pass',humanPass);on('cancelSel',()=>{UI.sel=null;UI.pile=null;render()});
   const enter=(id,btn)=>{const e=$('#'+id);if(e)e.onkeydown=k=>{if(k.key==='Enter')$('#'+btn).click()}};enter('name','send');enter('aname','asend');enter('tname','tsend');
-  on('tpass',trapStuck);on('tsend',()=>{const v=$('#tname').value.trim();if(!v)return;judge(v,G.table,null,w=>{G.ui=null;G.hint='';say(0,w);log('אמרת: '+w);toPlace()},()=>{G.ui=null;penalize(0,G.tpen+1,'תשובה שגויה');toPlace()})});
+  on('tpass',trapStuck);on('tsend',()=>{const v=$('#tname').value.trim();if(!v)return;judge(v,G.table,null,w=>{G.ui=null;G.hint='';say(0,w);log('אמרת: '+w);const me=G.pl[0];me.st=me.st||{a:0,s:0};me.st.a++;G.tgot=(G.tgot||0)+1;if(G.tneed===2&&G.tgot<2)return render();toPlace()},()=>{G.ui=null;penalize(0,G.tpen+1,'תשובה שגויה');toPlace()})});
   on('send',()=>{const s=$('#name').value.trim();if(!s)return;const steal=G.phase==='steal';const pi=UI.pile,hi=UI.sel;const t=G.table.slice();t[pi]=me.h[hi];
     const ok=w=>{G.ui=null;G.hint='';const c=place(0,hi,pi);anim(0,pi);say(0,w);log((steal?'🥷 גנבת עם ':'הנחת ')+CD[c].l+' ואמרת: '+w);if(steal){G.phase='turn';if(checkEnd(0))return;return endTurn()}if(G.plus){G.plus+=2;log('מעביר/ה +'+G.plus)}else if(CD[c].p2){G.plus=2;log('+2! הבא בתור צריך להעביר או לקחת')}endTurn()};
     const bad=()=>{G.ui=null;if(steal){G.phase='turn';penalize(0,2,'גניבה שגויה');return endTurn()}if(G.plus){const n=G.plus;G.plus=0;penalize(0,n+2,'תשובה שגויה תחת +'+n);return endTurn()}penalize(0,2,'תשובה שגויה');endTurn()};
