@@ -235,7 +235,7 @@ function phon(s){s=String(s||'').toLowerCase().normalize('NFKD').replace(/[\u030
   s=s.replace(/sch|sh/g,'S').replace(/tch|ch|tz|ts|zh/g,'Z').replace(/i[cć]h?\b/g,'iZ').replace(/kh/g,'').replace(/ph/g,'P').replace(/th/g,'T').replace(/ck/g,'K').replace(/c(?=[eiy])/g,'S').replace(/x/g,'KS');
   const L={b:'B',v:'B',w:'B',p:'P',f:'P',k:'K',c:'K',q:'K',g:'G',j:'J',d:'D',t:'T',s:'S','ç':'S',z:'Z',l:'L',m:'M',n:'N',r:'R',S:'S',Z:'Z',P:'P',T:'T',K:'K'};
   let o='';for(const ch of s)if(L[ch])o+=L[ch];return o.replace(/(.)\1+/g,'$1')}
-function loadDB(db){DB=db;PL=db.p.map((r,i)=>{const cats=new Set(r[3].map(j=>db.k[j]));const names=[r[0],r[1],...(r[5]||[])].filter(Boolean);return{i,he:r[0],en:r[1],fame:r[2],cats,cur:new Set(r[4]),names,nn:names.map(norm),ph:names.map(phon)}});}
+function loadDB(db){DB=db;PL=db.p.map((r,i)=>{const cats=new Set(r[3].map(j=>db.k[j]));const names=[r[0],r[1],...(r[5]||[])].filter(Boolean);return{i,he:r[0],en:r[1],fame:r[2],cats,cur:new Set(r[4]),b:r[6]||0,ly:r[7]||0,names,nn:names.map(norm),ph:names.map(phon)}});}
 
 // ---------------- cards ----------------
 // [key,label,type,count,plus2,extreme]
@@ -268,7 +268,7 @@ let O=Object.assign({bots:2,lv:2,need:3,deal:24,sec:60,actions:true,extreme:fals
 let G=null,UI={sel:null,pile:null,busy:false};
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-function knower(N){if(N>=1e8)return()=>true;const r=PL.slice().sort((a,b)=>b.fame-a.fame);const k=new Set(r.slice(0,Math.round(N*.8)).map(p=>p.i));const rest=r.slice(Math.round(N*.8));for(let i=0;i<Math.round(N*.2);i++)k.add(rest[rnd(rest.length)].i);return p=>k.has(p.i)}
+function knower(N){if(N>=1e8)return()=>true;const r=PL.filter(p=>p.ly>=2000||p.cur.size||p.cats.has('ACTIVE')||(!p.ly&&p.b>=1975)).sort((a,b)=>b.fame-a.fame);const k=new Set(r.slice(0,Math.round(N*.8)).map(p=>p.i));const rest=r.slice(Math.round(N*.8));for(let i=0;i<Math.round(N*.2);i++)k.add(rest[rnd(rest.length)].i);return p=>k.has(p.i)}
 function newGame(){
   ansCache.clear();
   const deck=[];CARDS.forEach(c=>{if(c[5]&&!O.extreme)return;for(let i=0;i<c[3];i++)deck.push(c[0])});
