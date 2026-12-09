@@ -70,7 +70,7 @@ details summary{cursor:pointer;font-weight:700}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 body{touch-action:manipulation}
 main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(90px,calc(env(safe-area-inset-bottom) + 60px))}
-.c{user-select:none;-webkit-user-select:none;transition:transform .12s;overflow-wrap:anywhere;hyphens:auto}
+.c{user-select:none;-webkit-user-select:none;transition:transform .12s;overflow-wrap:break-word;hyphens:auto}
 .hand .c:active,.piles .c.go:active,button:active{transform:scale(.95)}
 button{transition:transform .1s,filter .15s}button:hover{filter:brightness(1.06)}
 .c.nw{animation:nw 1.6s ease-out}@keyframes nw{0%{transform:translateY(-18px) scale(1.12);box-shadow:0 0 0 4px #e63946}60%{box-shadow:0 0 0 4px #e6394699}100%{transform:none;box-shadow:none}}
@@ -78,7 +78,7 @@ button{transition:transform .1s,filter .15s}button:hover{filter:brightness(1.06)
 .bar.warn i{background:#ff9f1c}.bar.hot i{background:var(--red);animation:hot .5s infinite alternate}@keyframes hot{to{opacity:.55}}
 .lang{position:fixed;top:max(8px,env(safe-area-inset-top));inset-inline-end:10px;z-index:50;padding:6px 10px;font-size:13px;border-radius:999px;background:#0b3d2ecc;color:#fff;border:1px solid #ffffff55;backdrop-filter:blur(4px)}
 .topbar{padding-inline-end:76px}
-html[lang=en] .c{font-size:14px}html[lang=en] .hand .c,html[lang=en] .merow .hand .c{font-size:12.5px}html[lang=en] .mini span{font-size:12px}
+html[lang=en] .c{font-size:14px}html[lang=en] .hand .c,html[lang=en] .merow .hand .c{font-size:12px;padding:8px 4px}html[lang=en] .mini span{font-size:12px}
 .confetti{position:fixed;top:-30px;font-size:24px;z-index:60;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
