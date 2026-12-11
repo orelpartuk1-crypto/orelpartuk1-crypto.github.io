@@ -580,7 +580,7 @@ const T_PSAVE=[['השוער עוצר את הפנדל!!! 🧤','Penalty SAVED!!! 
 const tx=a=>ef(EL(...eP(a)));
 function eMinTxt(){const m=E.dmin;return(m>90?'90+'+(m-90):m)+"'"}
 function eAllow(side){const m=E.min,lead=side==='me'?E.gMe-E.gOp:E.gOp-E.gMe,r=Math.random();
-  if(side==='op'){if(m<30)return r<.12;if(m<60)return r<(lead>=1?.15:.45);if(m<80)return r<(lead>=1?.35:.7);return r<(lead>=1?.5:.85)}
+  if(side==='op'){if(m<30)return r<.12;if(m<60)return r<(lead>=1?.15:.5);if(m<80)return r<(lead>=1?.35:.75);return r<(lead>=1?.5:.85)}
   if(m<30)return r<.35;if(m<60)return r<(lead>=1?.25:.6);return r<(lead>=2?.5:.95)}
 // drawing
 const eBall=z=>((z+2)*20+10)+'%';
@@ -606,7 +606,7 @@ function eHome(){EMODE=true;G=null;eClr();E=null;eStore();document.body.classLis
   $('#ego').onclick=()=>{au();if(!ES.cur){ES.cur={stage:0,res:[]};eSave()}ePre()}}
 function eClub(){app.innerHTML=`<div class="eu"><h1 class="eutitle">🌙</h1><h2 style="text-align:center">${EL('איזו קבוצה אתם?','Which club are you?')}</h2><div class="euclubs">${ECLUBS.map(k=>`<button data-k="${k}">${esc(CD[k].l)}</button>`).join('')}</div></div>`;
   app.querySelectorAll('.euclubs button').forEach(b=>b.onclick=()=>{ES.club=b.dataset.k;eSave();eHome()})}
-function ePre(){eClr();const st=ES.cur.stage;E={s:st,opp:EOPP[st],gMe:0,gOp:0,min:0,dmin:0,z:0,zPrev:0,poss:'me',crowd:35,used:new Set(),stop:0,red:false,scorers:[],pens:null,allin:false,streak:0,evCool:2,feed:''};
+function ePre(){eClr();const st=ES.cur.stage;E={s:st,opp:EOPP[st],gMe:0,gOp:0,min:0,dmin:0,z:0,zPrev:0,poss:'me',crowd:35,used:new Set(),stop:0,red:false,scorers:[],pens:null,allin:false,streak:0,evCool:2,feed:''};{const n=1+Math.ceil(st*.7),pl=[];for(let i=0;i<n;i++)pl.push(18+rnd(72));E.plan=pl.sort((a,b)=>a-b)}
   app.innerHTML=`<div class="eu"><div class="eutop"><a href="#" id="ehome2">${EL('→ תפריט','← Menu')}</a><span></span></div><div class="euover"><small>${EL(...ESTG[st])}</small><div style="margin-top:14px">${esc(CD[ES.club].l)}</div><div style="font-size:18px;opacity:.7;margin:6px">${EL('נגד','vs')}</div><div>${esc(EL(...E.opp))}</div></div><button id="ekick" class="eugo">🟢 ${EL('שריקת פתיחה','Kick-off')}</button></div>`;
   $('#ehome2').onclick=e=>{e.preventDefault();eHome()};
   $('#ekick').onclick=()=>{au();sfx.whistle(1);noise(2.5,700,'bandpass',.18,.6);eFlow(EL('יצאנו לדרך!','We are under way!'),eNext,1200)}}
@@ -618,7 +618,7 @@ function eNext(){eClr();if(E.over)return;const prev=E.min,m=prev+(prev>=90?1+rnd
   E.min=m;eSit(prev)}
 function eSit(prev){E.dmin=prev;eDraw('<div class="euwait">⏱</div>');const t0=Date.now(),dur=750;
   const iv=setInterval(()=>{const f=Math.min(1,(Date.now()-t0)/dur);E.dmin=Math.round(prev+(E.min-prev)*f);const el=app.querySelector('.eumin');if(el)el.textContent=eMinTxt()+(E.red?' · 🟥':'');if(f>=1)clearInterval(iv)},60);eT.push(iv);
-  eAt(()=>{E.dmin=E.min;if(E.evCool>0)E.evCool--;else if(E.min>12&&Math.random()<.13){E.evCool=3;return eEvent()}
+  eAt(()=>{E.dmin=E.min;if(E.plan.length&&E.min>=E.plan[0]&&E.min<90+(E.stop||0)){E.plan.shift();if(!(E.poss==='op'&&E.z<=-2)){E.poss='op';E.z=-2;sfx.groan();E.feed='⚡ '+EL('מתפרצת של ','Counter-attack by ')+EL(...E.opp)+'!';eDraw('<div class="euwait">⚡</div>');return eAt(()=>eAsk('save'),1100)}}if(E.evCool>0)E.evCool--;else if(E.min>12&&Math.random()<.13){E.evCool=3;return eEvent()}
     if(E.poss==='me')return eAsk('att');return eAsk(E.z<=-2?'save':'def')},dur+200)}
 function eEvent(){const L=['crowd','crowd'];if(E.min>35)L.push('pen','pen');if(!E.red&&E.min>25)L.push('red');if(E.min>50)L.push('opPen');const ev=eP(L);
   if(ev==='pen'){E.feed='📺 '+EL('VAR בודק נגיעת יד ברחבה...','VAR checking a handball in the box...');eDraw('<div class="euwait">📺</div>');
@@ -642,7 +642,7 @@ function eAns(i){if(E.lock)return;E.lock=true;eClr();const q=E.q,ri=q.opts.index
 function eResolve(ok){const k=E.kind,rn=nm(E.q.right);
   if(k==='att'){if(ok){E.lastRight=rn;E.streak++;E.crowd=Math.min(100,E.crowd+10+(E.streak>=3?8:0));const two=E.allin;E.allin=false;E.z+=two?2:1;if(E.z>=2){E.z=2;E.feed=tx(T_SHOT);return eShot(false)}return eFlow(tx(T_ATTOK)+(E.streak>=3?' 🔥x'+E.streak:''))}
     E.streak=0;E.crowd=Math.max(0,E.crowd-12);if(E.allin){E.allin=false;E.poss='op';E.z=-2;E.allinSave=true;return eFlow(EL('איבדתם את הכדור והשער ריק!! 😱','Lost it - empty net!! 😱'),()=>eAsk('save'),1300)}E.poss='op';E.z=0;return eFlow(tx(T_ATTBAD))}
-  if(k==='def'){if(ok){E.lastRight=rn;E.poss='me';E.z=0;E.streak++;E.crowd=Math.min(100,E.crowd+8);return eFlow(tx(T_DEFOK))}E.streak=0;E.z--;return eFlow(tx(E.z<=-2?T_DANGER:T_DEFBAD))}
+  if(k==='def'){if(ok){E.lastRight=rn;E.poss='me';E.z=0;E.streak++;E.crowd=Math.min(100,E.crowd+8);return eFlow(tx(T_DEFOK))}E.streak=0;E.z-=(E.s>=3&&Math.random()<.35)?2:1;return eFlow(tx(E.z<=-2?T_DANGER:T_DEFBAD))}
   if(k==='save'||k==='psave'){const was=E.allinSave;E.allinSave=false;if(ok){E.lastRight=rn;E.poss='me';E.z=0;E.crowd=Math.min(100,E.crowd+15);noise(1,800,'bandpass',.3,.15);buzz(60);return eFlow(tx(k==='psave'?T_PSAVE:T_SAVE),eNext,1900)}return eGoalOp(k==='psave'||was)}
   if(k==='pk'){if(!ok){E.pens.me.push(false);sfx.groan();return eFlow(EL('השוער קורא את הבעיטה... ❌','The keeper reads it... ❌'),ePenNext,1700)}return eCorner(true)}
   if(k==='pks'){if(!ok){E.pens.op.push(true);sfx.groan();return eFlow(EL('גול של ','Goal for ')+EL(...E.opp)+' 😞',ePenNext,1700)}return eCorner(false)}}
