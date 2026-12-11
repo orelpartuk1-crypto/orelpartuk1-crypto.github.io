@@ -81,6 +81,46 @@ button{transition:transform .1s,filter .15s}button:hover{filter:brightness(1.06)
 html[lang=en] .c{font-size:14px}html[lang=en] .hand .c,html[lang=en] .merow .hand .c{font-size:12px;padding:8px 4px}html[lang=en] .mini span{font-size:12px}
 .confetti{position:fixed;top:-30px;font-size:24px;z-index:60;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.night{background:radial-gradient(ellipse at 50% -10%,#2b4a7a 0%,#0b1630 45%,#050a18 100%) fixed}
+.eu{max-width:520px;margin:0 auto}
+.eutop{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding-inline-end:84px;min-height:30px}.eutop a{color:#9fc4ff;text-decoration:none}
+.eutitle{text-align:center;font-size:36px;margin:14px 0 4px;text-shadow:0 0 18px #6aa8ff}
+.euclub{text-align:center;color:#cfe0ff;margin-bottom:10px}.euclub a{color:var(--y);font-size:13px}
+.euclubs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.euclubs button{background:#ffffff12;color:#fff;border:1px solid #ffffff33}
+.euladder{display:flex;flex-direction:column-reverse;gap:6px;margin:12px 0}
+.eurung{display:flex;justify-content:space-between;align-items:center;background:#ffffff10;border:1px solid #ffffff22;border-radius:12px;padding:9px 12px}
+.eurung span{color:#9fb3d9;font-size:13px}.eurung.done{background:#1f7a4d55;border-color:#3ddc84}.eurung.done b:after{content:' ✓'}.eurung.next{border-color:var(--y);box-shadow:0 0 14px #ffd23f55}.eurung.lock{opacity:.5}
+.eugo{width:100%;font-size:21px;padding:16px;margin-top:6px;box-shadow:0 0 24px #ffd23f66}
+.eusb{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#111a2e,#070b16);border:1px solid #ffffff22;border-radius:16px;padding:8px 10px;margin-top:6px}
+.eut{flex:1;text-align:center;font-size:14px;line-height:1.2}
+.eusc{font-family:ui-monospace,Menlo,monospace;font-size:34px;font-weight:900;color:#ffd23f;display:flex;gap:6px;align-items:center;text-shadow:0 0 10px #ffd23f88;direction:ltr}.eusc i{font-style:normal;opacity:.6}
+html[dir=rtl] .eusc{flex-direction:row-reverse}
+.eumin{text-align:center;font-family:ui-monospace,Menlo,monospace;font-weight:800;color:#7CFFB2;margin:4px 0;direction:ltr}
+.eupitch{position:relative;display:flex;height:46px;border-radius:12px;overflow:hidden;border:2px solid #ffffff44;margin:6px 0}
+.euz{flex:1;background:#1f8a4c}.euz.a{background:#239a55}
+.euball{position:absolute;top:50%;font-size:24px;transform:translate(-50%,-50%);transition:left .8s cubic-bezier(.5,1.5,.5,1);z-index:2;filter:drop-shadow(0 2px 2px #0008)}
+.eug{position:absolute;top:50%;transform:translateY(-50%);font-size:18px;z-index:1}.eug.l{left:2px}.eug.r{right:2px}
+.eumom{display:flex;gap:6px;align-items:center;font-size:13px}.eucrowd{flex:1;height:7px;background:#ffffff15;border-radius:6px;overflow:hidden}.eucrowd i{display:block;height:100%;background:linear-gradient(90deg,#ff9f1c,#ff006e);transition:width .5s}
+.eufeed{min-height:26px;text-align:center;font-weight:800;margin:8px 0;color:#fff;animation:pop .35s}
+.euq{background:#ffffff0d;border:1px solid #ffffff22;border-radius:16px;padding:10px}
+.eutitle2{text-align:center;font-weight:900;font-size:19px;margin-bottom:8px;color:var(--y)}
+.euopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.euo{background:#fff;color:var(--ink);padding:12px 6px;font-size:16px;min-height:58px}
+.euo.ok{background:#3ddc84;animation:pop .4s}.euo.bad{background:var(--red);color:#fff}
+.eubar{margin-top:10px;height:10px}
+.euover{text-align:center;font-size:30px;font-weight:900;padding:26px 10px;animation:pop .4s}.euover small{display:block;font-size:17px;font-weight:700;color:#cfe0ff;margin-top:6px}
+.euover.goal{font-size:46px;color:var(--y);text-shadow:0 0 24px #ffd23f}
+.euboard{display:inline-block;background:#111;border:3px solid #7CFFB2;color:#7CFFB2;font-family:ui-monospace,monospace;font-size:54px;padding:4px 22px;border-radius:10px;margin-bottom:8px;animation:pop .5s;direction:ltr}
+.eumeter{position:relative;height:46px;background:#ffffff18;border-radius:12px;margin:18px 0;overflow:hidden}
+.euzone{position:absolute;top:0;bottom:0;background:#3ddc84aa;border-left:2px solid #3ddc84;border-right:2px solid #3ddc84}
+.euneedle{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff;border-radius:3px;box-shadow:0 0 10px #fff}
+.eushoot{width:100%;font-size:26px;padding:20px}
+.eupens{display:flex;justify-content:space-between;font-size:18px;margin:2px 4px 8px;letter-spacing:2px}
+.eucorner{display:flex;gap:8px}.eucorner button{flex:1;font-size:30px;padding:20px 0}
+.euwait{text-align:center;opacity:.6;padding:30px 0;font-size:30px}
+.eugoals{text-align:center;color:#cfe0ff;font-weight:700;margin:4px 0 8px}
+.euallin{width:100%;margin-top:10px;background:#ff006e;color:#fff;animation:p 1s infinite}
+.eubtn{width:100%;margin:8px 0 2px;background:linear-gradient(135deg,#0b1630,#2b4a7a);color:#fff;border:1px solid #6aa8ff;box-shadow:0 0 18px #6aa8ff66;font-size:19px;padding:14px}.eubtn small{display:block;font-size:12px;opacity:.8;font-weight:600}
 </style>
 </head>
 <body>
@@ -94,7 +134,7 @@ let TXR=null,TXM=null;
 function TX(s){if(s==null||typeof O==='undefined'||O.lang!=='en')return s;if(!TXR){TXM=new Map(TXP);const e=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const H=/[\u05d0-\u05ea]/;try{TXR=new RegExp('()(?:'+TXP.map(p=>'('+(H.test(p[0][0])?'(?<![\u05d0-\u05ea])':'')+e(p[0])+(H.test(p[0].slice(-1))?'(?![\u05d0-\u05ea])':'')+')').join('|')+')','g')}catch(x){TXR=new RegExp('()(?:('+TXP.map(p=>e(p[0])).join('|')+'))','g')}}return String(s).replace(TXR,m=>TXM.get(m))}
 const alert=m=>window.alert(TX(m)),prompt=(m,v)=>window.prompt(TX(m),v);
 const BOTN=[['🦁','אבי','Avi'],['🧢','מורן','Moran'],['🦊','שלומי','Shlomi'],['🐐','דנה','Dana'],['🦅','רוני','Roni']];
-function applyLang(){const en=O.lang==='en';document.documentElement.lang=en?'en':'he';document.documentElement.dir=en?'ltr':'rtl';document.title=en?'Pass! vs the computer':'פאס! נגד המחשב';let b=document.getElementById('lang');if(!b){b=document.createElement('button');b.id='lang';b.className='lang';document.body.appendChild(b);b.onclick=()=>{O.lang=O.lang==='en'?'he':'en';ls.set('opts',O);applyLang();if(G){G.pl.forEach(p=>{if(p.bot&&p.bi!=null)p.nm=BOTN[p.bi][O.lang==='en'?2:1];else if(!p.bot&&!O.name)p.nm=O.lang==='en'?'Me':'אני'});render()}else if(PL.length)home()}}b.textContent=en?'🇮🇱 עברית':'🇬🇧 English'}
+function applyLang(){const en=O.lang==='en';document.documentElement.lang=en?'en':'he';document.documentElement.dir=en?'ltr':'rtl';document.title=en?'Pass! vs the computer':'פאס! נגד המחשב';let b=document.getElementById('lang');if(!b){b=document.createElement('button');b.id='lang';b.className='lang';document.body.appendChild(b);b.onclick=()=>{O.lang=O.lang==='en'?'he':'en';ls.set('opts',O);applyLang();if(G){G.pl.forEach(p=>{if(p.bot&&p.bi!=null)p.nm=BOTN[p.bi][O.lang==='en'?2:1];else if(!p.bot&&!O.name)p.nm=O.lang==='en'?'Me':'אני'});render()}else if(PL.length){if(EMODE){if(!E||E.over)eHome()}else home()}}}b.textContent=en?'🇮🇱 עברית':'🇬🇧 English'}
 
 const MH_DERBY="ניקיטה רוקאביצה|ישעיהו הלד|דין דוד|יונתן הרדי|איוון גצקו|ליאור רפאלוב|עומר אצילי|שלמה לוי|יצחק שפירא|אברהם מנצ'ל|דני (רום) שמולביץ|זאהי ארמלי|ראובן עטר|סרגיי קנדאורוב|יוסי בניון|עידן טל|אייל ברקוביץ|עופר שטרית|רוני לוי|אלון מזרחי|חזי שירזי|אלון תורג'מן|גליינור פלט|סינטאיהו סלליך|גיא מלמד|שמעון בנודיס|אשר עלמני|אלי פוקס|אהרון אמר|זכריה בן צבי|אשר סויסה|יואב לוי|שלמה בנדו|יחיעם שרעבי|יהושע גל|משה אגמי|עופר מזרחי|משה גלאם|אלון חרזי|אלון חזן|סרגיי קלשצ'נקו|רדוסלאב מיכאלסקי|רפי כהן|יעקובו איגביני|וואליד באדיר|יניב קטן|רוברטו קולאוטי|אליניב ברדה|אייל גולסה|ולדימיר דבאלישווילי|וויאם עמאשה|עידן ורד|רובן ראיוס|רועי קהת|גודסוואי דוניו|צ'ירון שרי|איתן אזולאי|דיא סבע|איאד חלאיילי|אשר (בונדי) קליין|משה טננבאום|סאבא ג'ורג'יוס|אהרון גרשגורן|חיים פורטה|נתן הירש|ישעיהו שווגר|יצחק אהרונוביץ|יגאל גרובר|משה אדלר|מנשה מזרחי|אילן לופט|רוני חיים|משה סלקטר|אברהם אבוקרט|רוני רוזנטל|יניב כהן|נג'ואן גרייב|איתן אהרוני|עמיר תורג'מן|יז'י בז'צק|אדורם קייסי|ג'ובני רוסו|אייל אלמושנינו|חאבייר דירסאו|חיים מגרלשווילי|דניאל צסארץ|דינו אנדלובו|חן עזרא|טאלב טואטחה|שמעון אבוחצירה|מיגל (מיצ'ל) מרקוס מדיירה|פיראס מוגרבי|גאבר עטאא|דקל קינן|איסמעיל ריאן|אלירן עטר|אייל משומר|שלומי אזולאי|עמית זנטי|מוחמד עוואד|יובל אשכנזי|סאן מנחם|דולב חזיזה|נטע לביא|מאוויס צ'יבוטה|עבדולאי סק|גדי קינדה|טריבנטה סטיוארט|קני סייף|קסאנדר סברינה|אנדריאה נובאקוביץ'".split('|');
 const HTA_DERBY="שייע פייגנבוים|יחזקאל חזום|משה סיני|רחביה רוזנבוים|שלמה ספוז'ניקוב|דניאל דניאלי|גדעון טיש|עומר דמארי|ג'ורג' בורבה|גילי לנדאו|שימון גרשון|מהראן לאלה|עומרי אלטמן|איצ'ה מנחם|סלים טועמה|פאביו ג'וניור|וואליד באדיר|מיקי בן שטרית|דאגלס דה סילבה|דני ילובסקי|דני בורסוק|שבתאי לוי|נמרוד דרייפוס|שגיב אליהו|עופר שטרית|סרגיי קלשנקו|איבזיטו אוגבונה|דימיטאר טלקיסקי|איתי שכטר|ערן זהבי|שי אבוטבול|אושר דוידה|יעקב אקהויז|אילן בכר|סמואל יבואה|סתיו טוריאל|וינסנט אניימה|קוסטל לזר|אסי טובי|ביוואן פרנסמן|יוסי מדר|ניסים אביטן|כפיר אודי|אליניב ברדה|יהושע זילברשטיין|אשר בלוט|פליקס שלי|פנחס יהודיוף|חיים גלזר|מיכאל מיכאלוב|חיים פרנקו|רפעת טורק|יעקב רחמינוביץ'|אמיר ליברמן|אלי כהן|שלום אביטן|בני רובין|דב רמלר|דוד הרשליקוביץ|דוד שרביט|קז'ימיש מוסקאל|אלון אופיר|סרגיי פוגודין|גיורגי דרסיליה|סבסטיאן סימרוטיץ'|רון נחמן|גאבור מרטון|רונן חרזי|אישטוואן פישונט|מילאן אוסטרץ|גאבור הלמאי|יעקב הלל|פיני בלילי|בן לוז|רומן וסילוק|כפיר אדרי|חאבייר פאאס|יוסי אבוקסיס|טל חן|רוי קורין|בן שהר|מריו פצ'אלקה|אלרואי כהן|טל בן חיים|אפואלה אדל|אוראל דגני|גילי ורמוט|ארון שוינפלד|עמנואל בואטנג|בן ביטון|אליאן רוחנא|טל ארצ'ל|חיים בכר|עמרי אפק|יוסי שבחון|איליה יבוריאן|אסי דומב|ברוך דגו|איאד אבו עביד|אחמד עאבד|יובל פילוס|תמיר לינהרט|רועי אלקוקין|דניאל דאפה".split('|');
@@ -409,7 +449,7 @@ const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function card(c,extra='',cls=''){if(c[0]==='#'){const a=ACTS[c];return`<div class="c act ${cls}" ${extra}><small>פעולה</small>${a[0]}</div>`}const d=CD[c];return`<div class="c ${cls}" style="border-top:8px solid ${TCOL[d.t]}" ${extra}>${d.p2?'<span class="p2">+2</span>':''}<small>${d.x?'אקסטרים':''}</small>${esc(d.l)}</div>`}
 function home(msg){const o=(id,lab,arr,v)=>`<label>${lab}<br><select id="${id}">${arr.map(([t,val])=>`<option value="${val}" ${String(val)===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
-  app.innerHTML=`<h1>פאס! נגד המחשב</h1><p class="mut">מצב תרגול לבד. המחשב מכיר שחקנים לפי הרמה שבוחרים.</p>${msg?`<div class="msg">${msg}</div>`:''}
+  app.innerHTML=`<h1>פאס! נגד המחשב</h1><p class="mut">מצב תרגול לבד. המחשב מכיר שחקנים לפי הרמה שבוחרים.</p><button id="euro" class="eubtn">🌙 ${EL('ערב אירופי','European Night')}<small>${EL('מוד סודי','secret mode')}</small></button>${msg?`<div class="msg">${msg}</div>`:''}
   <div class="box">${o('bots','כמה יריבים',[[1,1],[2,2],[3,3],[4,4],[5,5]].map(([a,b])=>[a+' יריבים',b]),O.bots)}
   ${o('lv','רמת המחשב',LV.map((l,i)=>[l[0]+(l[1]<1e8?' (מכיר כ-'+l[1]+' שחקנים)':' (מכיר את כל המאגר)'),i]),O.lv)}
   ${o('sec','זמן לתור',[[30,30],[45,45],[60,60],[90,90],[0,'0']].map(([a,b])=>[b==='0'?'בלי שעון':a+' שניות',b]),O.sec)}
@@ -421,7 +461,7 @@ function home(msg){const o=(id,lab,arr,v)=>`<label>${lab}<br><select id="${id}">
   <div class="box"><h2>החוקים בקצרה</h2><ol><li>כל אחד מקבל 6 קלפים. על השולחן 3 קלפים (אפשר גם 3 קבוצות).</li><li>בתורך: אומרים שחקן שמתאים לכל 3 הקלפים שעל השולחן, ואז מניחים קלף מהיד על אחת הערימות. זו המלכודת לבא בתור.</li><li>נתקעת: לוקח 1 ולא מניח. השולחן עובר כמו שהוא לבא. תשובה שגויה: לוקח 2.</li><li>קלף +2: מי שנתקע עליו לוקח 2. ענית? אפשר להניח עוד +2 ולגלגל +4 הלאה.</li><li>קלפי פעולה: חומה (נגד מלכודת או כולם עונים), חילוף, כולם עונים (מי שנתקע לוקח 1 ואתה זורק 1), מינוס מבית הדין (נגד מוביל ברור), כרטיס שופט (מונח הפוך, הראשון שנתקע לוקח 1-3), VAR (נדיר).</li><li>אפשר גם לשחק קלף פעולה (חומה, חילוף, VAR, כרטיס שופט) במקום מלכודת: חילוף מניח קלף מהקופה על ערימה, חומה ו-VAR משאירים את השולחן כמו שהוא, כרטיס שופט מונח הפוך.</li><li>כולם נתקעו סיבוב שלם: נהפך קלף חדש. מי שמגיע ל-15 קלפים יוצא. כל שחקן אפשר להגיד פעם אחת. הראשון שנגמרים לו הקלפים מנצח.</li></ol></div>
   <p class="mut">מאגר: ${PL.length} שחקנים מוויקידאטה (${new Date(DB.t).toLocaleDateString('he-IL')}). חסרים בו שחקנים, בעיקר צעירים. <a href="#" id="rebuild" style="color:var(--y)">לבנות מחדש</a> · <a href="#" id="shareh" style="color:var(--y)">📤 שלח את יומן המשחק האחרון</a>${window.__EMB?'':' · <a href="#" id="offl" style="color:var(--y)">💾 הורד גרסה לא מקוונת (קובץ אחד)</a>'}</p>`;
   $('#go').onclick=()=>{O=Object.assign(O,{bots:+$('#bots').value,lv:+$('#lv').value,sec:+$('#sec').value,extreme:$('#extreme').checked,showAns:$('#showAns').checked,pace:+$('#pace').value,allv:$('#allv').value});ls.set('opts',O);newGame()};
-  $('#shareh').onclick=e=>{e.preventDefault();shareLast()};
+  $('#euro').onclick=()=>eHome();$('#shareh').onclick=e=>{e.preventDefault();shareLast()};
   const ob=$('#offl');if(ob)ob.onclick=async e=>{e.preventDefault();try{const src=await (await fetch(location.pathname,{cache:'no-cache'})).text();const db=localStorage.getItem(DBKEY);const inj='<scr'+'ipt>window.__EMB='+db.replace(/</g,'\\u003c')+'</scr'+'ipt>\n';const k=src.lastIndexOf('<scr'+'ipt>');const out=src.slice(0,k)+inj+src.slice(k);const b=new Blob([out],{type:'text/html'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download='pas-offline.html';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},2000)}catch(err){alert('לא הצלחתי ליצור את הקובץ')}};
   $('#rebuild').onclick=e=>{e.preventDefault();localStorage.removeItem(DBKEY);boot()}}
 let timerI=null;
@@ -496,11 +536,170 @@ function bind(){const me=G.pl[0];
     if(c==='#ALL2'){G.disc.push(me.h.splice(UI.sel,1)[0]);log('שיחקת כולם 2 📣');UI={};return all2(0,()=>endTurn())}
     if(c==='#SNEAKY'){const cat=me.h[UI.sneakCat],tgt=UI.tgt,pi=UI.pile;const idx=[UI.sel,UI.sneakCat].sort((a,b)=>b-a);G.disc.push(G.table[pi]);G.table[pi]=cat;idx.forEach(k=>{const x=me.h.splice(k,1)[0];if(x!==cat)G.disc.push(x)});log('שיחקת ערמומי 🦊 עם '+CD[cat].l+' על '+G.pl[tgt].nm);UI={};if(checkEnd(0))return;return forceAnswer(tgt,1,2,'ערמומי',()=>endTurn())}});
 }
+// ---------- secret mode: European night ----------
+var EMODE=false;
+const EL=(h,e)=>O.lang==='en'?e:h;
+const EOPP=[['אפואל ניקוסיה','APOEL'],['סלטיק','Celtic'],['אייאקס','Ajax'],['פורטו','Porto'],['אתלטיקו מדריד','Atlético Madrid'],['יובנטוס','Juventus'],['ריאל מדריד','Real Madrid']];
+const ESTG=[['מוקדמות','Qualifier'],['פלייאוף','Play-off'],['שלב הליגה','League phase'],['שמינית הגמר','Round of 16'],['רבע הגמר','Quarter-final'],['חצי הגמר','Semi-final'],['הגמר','The Final']];
+const ECLUBS=['C_MTA','C_MH','C_HTA','C_BEI','C_HBS','C_NET','C_HH','C_MPT','C_BY','C_ASD','C_SAK','C_KSH','C_HJ','C_HPT'];
+let E=null,ES=null,eT=[],EPOOL=null,AC=null;
+const eP=a=>a[rnd(a.length)];
+const eClr=()=>{eT.forEach(t=>{clearTimeout(t);clearInterval(t)});eT=[];if(E&&E.raf)cancelAnimationFrame(E.raf)};
+const eAt=(f,ms)=>{const t=setTimeout(f,ms);eT.push(t);return t};
+function eStore(){ES=Object.assign({best:-1,cups:0,runs:0,cur:null,club:null,mute:false},ls.get('euro',{}));return ES}
+function eSave(){ls.set('euro',ES)}
+// sound
+function au(){if(ES&&ES.mute)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function noise(dur,f,type,peak,att){const a=au();if(!a)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=a.createGain();const t=a.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(fl).connect(g).connect(a.destination);s.start()}
+function tone(f,dur,vol=.15,type='sine'){const a=au();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(a.destination);o.start();o.stop(t+dur)}
+const sfx={roar:()=>noise(3,900,'bandpass',.5,.35),groan:()=>noise(1.4,380,'lowpass',.35,.1),whistle:(n=1)=>{for(let i=0;i<n;i++)setTimeout(()=>{tone(2900,.32,.1);tone(3080,.32,.07)},i*420)},tick:()=>tone(1200,.05,.05,'square'),ok:()=>tone(880,.12,.1),bad:()=>tone(150,.25,.13,'sawtooth'),post:()=>tone(520,.7,.2,'triangle')};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+// questions
+function ePrep(){if(EPOOL)return;const mod=PL.filter(p=>p.ly>=2000||p.cur.size||(!p.ly&&p.b>=1975)).sort((a,b)=>b.fame-a.fame);EPOOL={mod,rank:new Map(mod.map((p,i)=>[p.i,i]))}}
+function eGenQ(k,s,club){ePrep();const bag=[];CARDS.forEach(c=>{if(c[3]>0&&!c[5])for(let i=0;i<c[3];i++)bag.push(c[0])});
+  const top=[260,320,420,520,650,800,1000][s]||1000;
+  for(let tries=0;tries<300;tries++){const t=[];if(club&&Math.random()<.45)t.push(club);while(t.length<k){const c=bag[rnd(bag.length)];if(!t.includes(c))t.push(c)}
+    if(!legalTable(t))continue;
+    const ans=answers(t).filter(p=>EPOOL.rank.has(p.i)&&EPOOL.rank.get(p.i)<top&&!E.used.has(p.i)).sort((a,b)=>EPOOL.rank.get(a.i)-EPOOL.rank.get(b.i));
+    if(!ans.length)continue;
+    const right=ans[rnd(Math.min(ans.length,4))],rn=nm(right);
+    const pool=EPOOL.mod.slice(0,Math.round(top*1.6)),near=[],far=[],seen=new Set([rn]);
+    for(const p of shuffle(pool.slice())){const n=nm(p);if(seen.has(n)||fits(p,t))continue;const f=t.filter(c=>fits(p,[c])).length;if(f>=k-1){if(near.length<4){near.push(p);seen.add(n)}}else if(far.length<4){far.push(p);seen.add(n)}if(near.length>=4&&far.length>=4)break}
+    const want=s<2?1:s<4?2:3,nn=Math.min(near.length,want);const dec=near.slice(0,nn).concat(far.slice(0,3-nn));if(dec.length<3)continue;
+    return{t,right,opts:shuffle([right,...dec])}}
+  return null}
+const ef=s=>s.replace(/\{o\}/g,EL(...E.opp)).replace(/\{p\}/g,E.lastRight||'');
+const T_ATTOK=[['{p} מוסר קדימה...','{p} plays it forward...'],['מסירה חכמה של {p}','Clever pass by {p}'],['{p} עובר שחקן!','{p} beats his man!'],['{p} פותח לאגף','{p} opens it up wide']];
+const T_SHOT=[['{p} נכנס לרחבה!','{p} is in the box!'],['{p} לבד מול השוער!','{p} one on one!']];
+const T_ATTBAD=[['מסירה רעה, {o} חוטפת','Bad pass, {o} steal it'],['איבוד כדור באמצע','Lost it in midfield'],['{o} מיירטת','{o} intercept']];
+const T_DEFOK=[['{p} חוטף את הכדור! 💪','{p} wins the ball! 💪'],['תיקול נהדר של {p}','Great tackle by {p}'],['{p} קורא את המשחק ומיירט','{p} reads it and intercepts']];
+const T_DEFBAD=[['{o} מתקדמת...','{o} push forward...'],['{o} מוסרת מסביב','{o} keep the ball']];
+const T_DANGER=[['{o} מתקרבת לרחבה 😬','{o} near the box 😬'],['סכנה! {o} בתוך הרחבה','Danger! {o} in the box']];
+const T_SAVE=[['הצלה מטורפת! 🧤','Incredible save! 🧤'],['{p} מציל על הקו!','{p} clears off the line!'],['חסימה של {p} ברגע האחרון','Last-ditch block by {p}']];
+const T_PSAVE=[['השוער עוצר את הפנדל!!! 🧤','Penalty SAVED!!! 🧤']];
+const tx=a=>ef(EL(...eP(a)));
+function eMinTxt(){const m=E.dmin;return(m>90?'90+'+(m-90):m)+"'"}
+function eAllow(side){const m=E.min,lead=side==='me'?E.gMe-E.gOp:E.gOp-E.gMe,r=Math.random();
+  if(side==='op'){if(m<30)return r<.12;if(m<60)return r<(lead>=1?.15:.45);if(m<80)return r<(lead>=1?.35:.7);return r<(lead>=1?.5:.85)}
+  if(m<30)return r<.35;if(m<60)return r<(lead>=1?.25:.6);return r<(lead>=2?.5:.95)}
+// drawing
+const eBall=z=>((z+2)*20+10)+'%';
+function eScore(){return`<div class="eusb"><div class="eut"><b>${esc(CD[ES.club].l)}</b></div><div class="eusc"><span>${E.gMe}</span><i>:</i><span>${E.gOp}</span></div><div class="eut"><b>${esc(EL(...E.opp))}</b></div></div><div class="eumin">${E.pens?EL('פנדלים','Penalties'):eMinTxt()}${E.red?' · 🟥':''}</div>`}
+function ePitch(){return`<div class="eupitch" dir="ltr"><span class="eug l">🥅</span><span class="eug r">🥅</span><div class="euball" style="left:${eBall(E.zPrev)}">⚽</div>${[0,1,2,3,4].map(i=>`<div class="euz ${i%2?'a':''}"></div>`).join('')}</div><div class="eumom"><span>📣</span><div class="eucrowd"><i style="width:${E.crowd}%"></i></div></div>`}
+function eDraw(center){app.innerHTML=`<div class="eu"><div class="eutop"><a href="#" id="equit">✖</a><a href="#" id="emute">${ES.mute?'🔇':'🔊'}</a></div>${eScore()}${ePitch()}<div class="eufeed">${E.feed?esc(E.feed):'&nbsp;'}</div>${center}</div>`;
+  const b=app.querySelector('.euball');if(b&&E.zPrev!==E.z){requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.left=eBall(E.z)}))}E.zPrev=E.z;
+  $('#equit').onclick=e=>{e.preventDefault();if(E.over)return eHome();if(!E.quitArm){E.quitArm=1;e.target.textContent=EL('לחץ שוב לפרוש (הפסד טכני)','Tap again to forfeit');return}eClr();E.forfeit=1;eEnd()};
+  $('#emute').onclick=e=>{e.preventDefault();ES.mute=!ES.mute;eSave();e.target.textContent=ES.mute?'🔇':'🔊'}}
+function eFlow(text,next,ms){E.feed=text;eDraw('<div class="euwait">⚽</div>');eAt(next||eNext,ms||1500)}
+function eShow(html,ms,next){eDraw(html);eAt(next,ms)}
+// menu
+function eHome(){EMODE=true;G=null;eClr();E=null;eStore();document.body.classList.add('night');if(!ES.club)return eClub();
+  const cur=ES.cur,st=cur?cur.stage:0,seen=Math.max(ES.best,st);
+  app.innerHTML=`<div class="eu"><div class="eutop"><a href="#" id="eback">${EL('→ למשחק הרגיל','← Regular game')}</a><a href="#" id="emute">${ES.mute?'🔇':'🔊'}</a></div>
+  <h1 class="eutitle">🌙 ${EL('ערב אירופי','European Night')}</h1><div class="euclub">${esc(CD[ES.club].l)} · <a href="#" id="echg">${EL('החלף קבוצה','change club')}</a></div>
+  <div class="euladder">${EOPP.map((o,i)=>`<div class="eurung ${cur&&i<st?'done':''} ${i===st?'next':''} ${i>seen?'lock':''}"><span>${EL(...ESTG[i])}</span><b>${i>seen?'❓':esc(EL(...o))}${i===6?' 🏆':''}</b></div>`).join('')}</div>
+  <button id="ego" class="eugo">${cur?EL('▶ המשך: ','▶ Continue: ')+EL(...ESTG[st]):EL('▶ יוצאים לערב אירופי','▶ Start the night')}</button>
+  <p class="mut" style="text-align:center">${EL('הכי רחוק','Best')}: ${ES.best>=7?'🏆':ES.best<0?'—':EL(...ESTG[ES.best])} · ${EL('גביעים','Cups')}: ${ES.cups} · ${EL('ערבים','Nights')}: ${ES.runs}</p></div>`;
+  $('#eback').onclick=e=>{e.preventDefault();EMODE=false;eClr();E=null;document.body.classList.remove('night');if(location.hash)history.replaceState(null,'',location.pathname);home()};
+  $('#emute').onclick=e=>{e.preventDefault();ES.mute=!ES.mute;eSave();e.target.textContent=ES.mute?'🔇':'🔊'};
+  $('#echg').onclick=e=>{e.preventDefault();eClub()};
+  $('#ego').onclick=()=>{au();if(!ES.cur){ES.cur={stage:0,res:[]};eSave()}ePre()}}
+function eClub(){app.innerHTML=`<div class="eu"><h1 class="eutitle">🌙</h1><h2 style="text-align:center">${EL('איזו קבוצה אתם?','Which club are you?')}</h2><div class="euclubs">${ECLUBS.map(k=>`<button data-k="${k}">${esc(CD[k].l)}</button>`).join('')}</div></div>`;
+  app.querySelectorAll('.euclubs button').forEach(b=>b.onclick=()=>{ES.club=b.dataset.k;eSave();eHome()})}
+function ePre(){eClr();const st=ES.cur.stage;E={s:st,opp:EOPP[st],gMe:0,gOp:0,min:0,dmin:0,z:0,zPrev:0,poss:'me',crowd:35,used:new Set(),stop:0,red:false,scorers:[],pens:null,allin:false,streak:0,evCool:2,feed:''};
+  app.innerHTML=`<div class="eu"><div class="eutop"><a href="#" id="ehome2">${EL('→ תפריט','← Menu')}</a><span></span></div><div class="euover"><small>${EL(...ESTG[st])}</small><div style="margin-top:14px">${esc(CD[ES.club].l)}</div><div style="font-size:18px;opacity:.7;margin:6px">${EL('נגד','vs')}</div><div>${esc(EL(...E.opp))}</div></div><button id="ekick" class="eugo">🟢 ${EL('שריקת פתיחה','Kick-off')}</button></div>`;
+  $('#ehome2').onclick=e=>{e.preventDefault();eHome()};
+  $('#ekick').onclick=()=>{au();sfx.whistle(1);noise(2.5,700,'bandpass',.18,.6);eFlow(EL('יצאנו לדרך!','We are under way!'),eNext,1200)}}
+// match flow
+function eNext(){eClr();if(E.over)return;const prev=E.min,m=prev+(prev>=90?1+rnd(2):4+rnd(6));
+  if(prev<45&&m>=45){E.min=45;E.dmin=45;E.poss='op';E.z=0;sfx.whistle(2);E.feed='';return eShow(`<div class="euover">⏸ ${EL('מחצית','Half-time')}<small>${E.gMe} : ${E.gOp}</small></div>`,2600,()=>{E.min=46;eSit(45)})}
+  if(prev<90&&m>=90){E.min=90;E.dmin=90;E.stop=2+rnd(3)+(Math.abs(E.gMe-E.gOp)<=1?2:0);sfx.whistle(1);E.feed='';return eShow(`<div class="euover"><div class="euboard">+${E.stop}</div><small>${EL('תוספת זמן','Added time')}</small></div>`,2400,()=>eSit(90))}
+  if(E.stop&&m>90+E.stop){E.min=E.dmin=90+E.stop;return eFull()}
+  E.min=m;eSit(prev)}
+function eSit(prev){E.dmin=prev;eDraw('<div class="euwait">⏱</div>');const t0=Date.now(),dur=750;
+  const iv=setInterval(()=>{const f=Math.min(1,(Date.now()-t0)/dur);E.dmin=Math.round(prev+(E.min-prev)*f);const el=app.querySelector('.eumin');if(el)el.textContent=eMinTxt()+(E.red?' · 🟥':'');if(f>=1)clearInterval(iv)},60);eT.push(iv);
+  eAt(()=>{E.dmin=E.min;if(E.evCool>0)E.evCool--;else if(E.min>12&&Math.random()<.13){E.evCool=3;return eEvent()}
+    if(E.poss==='me')return eAsk('att');return eAsk(E.z<=-2?'save':'def')},dur+200)}
+function eEvent(){const L=['crowd','crowd'];if(E.min>35)L.push('pen','pen');if(!E.red&&E.min>25)L.push('red');if(E.min>50)L.push('opPen');const ev=eP(L);
+  if(ev==='pen'){E.feed='📺 '+EL('VAR בודק נגיעת יד ברחבה...','VAR checking a handball in the box...');eDraw('<div class="euwait">📺</div>');
+    return eAt(()=>{if(Math.random()<.6){sfx.whistle(1);E.feed=EL('פנדל לזכותכם!!','PENALTY to you!!');E.z=2;E.poss='me';eShot(true)}else{sfx.groan();eFlow(EL('אין פנדל. ממשיכים.','No penalty. Play on.'),eNext,1500)}},2800)}
+  if(ev==='red'){E.red=true;sfx.whistle(1);return eFlow('🟥 '+EL('כרטיס אדום ל','Red card for ')+EL(...E.opp)+'! '+EL('יותר זמן לחשוב','More time to think'),eNext,2300)}
+  if(ev==='crowd'){E.crowd=100;noise(1.6,700,'bandpass',.25,.3);return eFlow('🔥 '+EL('היציע מתפוצץ! הקהל דוחף קדימה','The stands erupt!'),eNext,1800)}
+  sfx.whistle(1);E.poss='op';E.z=-2;E.feed='😱 '+EL('פנדל ל','Penalty for ')+EL(...E.opp)+'!';eAsk('psave')}
+function eShowQ(q,T,title,extra){E.q=q;E.lock=false;eDraw(`<div class="euq"><div class="eutitle2">${title}</div><div class="grid" style="grid-template-columns:repeat(${q.t.length},1fr)">${q.t.map(c=>card(c)).join('')}</div><div class="bar eubar"><i id="etb" style="width:100%"></i></div><div class="euopts">${q.opts.map((p,i)=>`<button class="euo" data-i="${i}">${esc(nm(p))}</button>`).join('')}</div>${extra||''}</div>`);
+  const t0=Date.now();let lastS=99;const iv=setInterval(()=>{const left=T*1000-(Date.now()-t0);const b=document.getElementById('etb');if(b){b.style.width=Math.max(0,left/T/10)+'%';b.parentNode.classList.toggle('hot',left<3000)}const sl=Math.ceil(left/1000);if(sl<=3&&sl>0&&sl<lastS){lastS=sl;sfx.tick()}if(left<=0){clearInterval(iv);eAns(-1)}},100);eT.push(iv);
+  app.querySelectorAll('.euo').forEach(b=>b.onclick=()=>eAns(+b.dataset.i))}
+function eAsk(kind){const s=E.s,k=kind==='att'?((s>=5||(s>=2&&E.z>=1))?3:2):(kind==='psave'?2:(s>=3?3:2));
+  let q=null;for(let kk=k;kk>=2&&!q;kk--)q=eGenQ(kk,s,kind==='att'?ES.club:null);if(!q)q=eGenQ(2,0,null);if(!q){E.poss='me';E.z=0;return eFlow('…',eNext,800)}
+  E.kind=kind;let T=Math.max(6,15-s*1.2)+(E.red?3:0);if(kind==='save')T-=2;if(kind==='psave')T=7;if(E.allinSave)T=4;T=Math.max(4,T);
+  const o=EL(...E.opp);const title={att:E.z>=1?EL('מתקרבים לרחבה!','Into the final third!'):EL('בונים התקפה','Building an attack'),def:o+EL(' בהתקפה · תחטפו את הכדור',' attacking · win it back'),save:EL('בעיטה של ','Shot by ')+o+EL('! תצילו!','! Save it!'),psave:EL('פנדל ל','Penalty for ')+o+EL('! תצילו!','! Save it!')}[kind];
+  const allin=kind==='att'&&E.min>=84&&E.gMe<E.gOp;
+  eShowQ(q,T,esc(title),allin?`<button class="euallin" id="eallin">🔥 ${EL('הכל קדימה! (כפול או כלום)','All in! (double or nothing)')}</button>`:'');
+  if(allin)$('#eallin').onclick=e=>{E.allin=true;e.target.textContent='🔥🔥🔥';e.target.disabled=true}}
+function eAns(i){if(E.lock)return;E.lock=true;eClr();const q=E.q,ri=q.opts.indexOf(q.right),ok=i===ri;
+  app.querySelectorAll('.euo').forEach((b,j)=>{b.disabled=true;if(j===ri)b.classList.add('ok');else if(j===i)b.classList.add('bad')});
+  ok?sfx.ok():sfx.bad();E.used.add(q.right.i);eAt(()=>eResolve(ok),ok?700:1400)}
+function eResolve(ok){const k=E.kind,rn=nm(E.q.right);
+  if(k==='att'){if(ok){E.lastRight=rn;E.streak++;E.crowd=Math.min(100,E.crowd+10+(E.streak>=3?8:0));const two=E.allin;E.allin=false;E.z+=two?2:1;if(E.z>=2){E.z=2;E.feed=tx(T_SHOT);return eShot(false)}return eFlow(tx(T_ATTOK)+(E.streak>=3?' 🔥x'+E.streak:''))}
+    E.streak=0;E.crowd=Math.max(0,E.crowd-12);if(E.allin){E.allin=false;E.poss='op';E.z=-2;E.allinSave=true;return eFlow(EL('איבדתם את הכדור והשער ריק!! 😱','Lost it - empty net!! 😱'),()=>eAsk('save'),1300)}E.poss='op';E.z=0;return eFlow(tx(T_ATTBAD))}
+  if(k==='def'){if(ok){E.lastRight=rn;E.poss='me';E.z=0;E.streak++;E.crowd=Math.min(100,E.crowd+8);return eFlow(tx(T_DEFOK))}E.streak=0;E.z--;return eFlow(tx(E.z<=-2?T_DANGER:T_DEFBAD))}
+  if(k==='save'||k==='psave'){const was=E.allinSave;E.allinSave=false;if(ok){E.lastRight=rn;E.poss='me';E.z=0;E.crowd=Math.min(100,E.crowd+15);noise(1,800,'bandpass',.3,.15);buzz(60);return eFlow(tx(k==='psave'?T_PSAVE:T_SAVE),eNext,1900)}return eGoalOp(k==='psave'||was)}
+  if(k==='pk'){if(!ok){E.pens.me.push(false);sfx.groan();return eFlow(EL('השוער קורא את הבעיטה... ❌','The keeper reads it... ❌'),ePenNext,1700)}return eCorner(true)}
+  if(k==='pks'){if(!ok){E.pens.op.push(true);sfx.groan();return eFlow(EL('גול של ','Goal for ')+EL(...E.opp)+' 😞',ePenNext,1700)}return eCorner(false)}}
+function eShot(pen){eClr();E.pen=pen;const s=E.s,late=E.min>=75&&E.gMe<E.gOp;let w=.2-s*.016+E.crowd/100*.1+(late?.07:0)+(pen?.14:0);w=Math.max(.08,Math.min(.42,w));const c=.25+Math.random()*.5,lo=Math.max(0,c-w/2),hi=Math.min(1,c+w/2);
+  const P=Math.max(650,1500-s*120)*(pen?1.15:1);
+  eDraw(`<div class="euq"><div class="eutitle2">${pen?EL('פנדל!','Penalty!'):EL('בעיטה לשער!','Shot on goal!')}</div><div class="eumeter" dir="ltr"><div class="euzone" style="left:${lo*100}%;width:${(hi-lo)*100}%"></div><div class="euneedle" id="eneedle"></div></div><button class="eushoot" id="eshoot">⚽ ${EL('בעט!','SHOOT!')}</button></div>`);
+  const t0=performance.now();let x=0,done=false;const nd=$('#eneedle');
+  const loop=t=>{if(done)return;x=(1-Math.cos((t-t0)/P*Math.PI))/2;nd.style.left=x*100+'%';E.raf=requestAnimationFrame(loop)};E.raf=requestAnimationFrame(loop);
+  const fire=()=>{if(done)return;done=true;eClr();const hit=x>=lo&&x<=hi,near=!hit&&(Math.abs(x-lo)<.05||Math.abs(x-hi)<.05);
+    if(hit){if(pen||eAllow('me'))return eGoalMe();return eDenyMe()}
+    if(near){sfx.post();buzz(60);return eMiss(EL('בקורה!!! 😱','Off the post!!! 😱'))}
+    sfx.groan();eMiss(EL('מעל המשקוף...','Over the bar...'))};
+  $('#eshoot').onclick=fire;eAt(fire,4800)}
+function eMiss(t){E.poss='op';E.z=0;eFlow(t,eNext,1900)}
+function eGoalMe(){E.gMe++;const n=E.lastRight||CD[ES.club].l;E.scorers.push({me:1,min:eMinTxt(),n});sfx.roar();confetti();buzz([80,40,220]);E.feed='';E.poss='op';E.z=0;E.zPrev=0;
+  eShow(`<div class="euover goal">⚽ ${EL('גוווול!','GOOOAL!')}<small>${esc(n)} ${eMinTxt()}</small></div>`,3000,()=>{E.crowd=Math.max(E.crowd,60);eNext()})}
+function eDenyMe(){if(Math.random()<.35){sfx.roar();E.feed='';eDraw(`<div class="euover goal">⚽ ${EL('גוווול!','GOOOAL!')}</div>`);
+    return eAt(()=>{E.feed='📺 '+EL('VAR בודק...','VAR check...');eDraw('<div class="euwait">📺</div>');eAt(()=>{sfx.groan();buzz(200);eMiss(EL('נבדל. השער נפסל 💔','Offside. Goal disallowed 💔'))},2300)},1700)}
+  if(Math.random()<.5){sfx.groan();return eMiss(EL('השוער עף ומציל!! 😫','What a save by the keeper!! 😫'))}sfx.post();buzz(60);eMiss(EL('בקורה!!! 😱','Off the post!!! 😱'))}
+function eGoalOp(force){const after=()=>{E.poss='me';E.z=0;eNext()};
+  if(force||eAllow('op')){E.gOp++;E.scorers.push({me:0,min:eMinTxt(),n:EL(...E.opp)});sfx.groan();buzz(250);E.feed='';E.poss='me';E.z=0;E.zPrev=0;E.crowd=Math.max(10,E.crowd-20);return eShow(`<div class="euover">😞 ${EL('גול של ','Goal for ')}${esc(EL(...E.opp))}<small>${eMinTxt()}</small></div>`,2500,eNext)}
+  if(Math.random()<.3){sfx.groan();E.feed='';eDraw(`<div class="euover">😞 ${EL('גול של ','Goal for ')}${esc(EL(...E.opp))}</div>`);
+    return eAt(()=>{E.feed='📺 '+EL('VAR בודק...','VAR check...');eDraw('<div class="euwait">📺</div>');eAt(()=>{sfx.roar();buzz([60,40,60]);E.poss='me';E.z=0;eFlow(EL('נבדל! השער נפסל!! 🙌','Offside! Goal disallowed!! 🙌'),eNext,2000)},2300)},1700)}
+  const t=eP([['בקורה!! 😱','Off the post!! 😱'],['החוצה... נשימה עמוקה','Wide... deep breath'],['השוער שלכם עף ומציל! 🧤','Your keeper flies and saves! 🧤']]);sfx.post();E.poss='me';E.z=0;eFlow(EL(...t),eNext,1900)}
+function eFull(){eClr();sfx.whistle(3);E.feed='';if(E.gMe!==E.gOp)return eShow(`<div class="euover">${EL('שריקת סיום','Full time')}<small>${E.gMe} : ${E.gOp}</small></div>`,2000,eEnd);
+  eShow(`<div class="euover">⚖️ ${EL('פנדלים!','Penalties!')}<small>${E.gMe} : ${E.gOp}</small></div>`,2600,()=>{E.pens={me:[],op:[]};ePenNext()})}
+function ePenRow(){const r=a=>{let s='';for(let i=0;i<Math.max(5,a.length);i++)s+=i<a.length?(a[i]?'⚽':'❌'):'◯';return s};return`<div class="eupens"><span>${r(E.pens.me)}</span><span>${r(E.pens.op)}</span></div>`}
+function ePenDone(){const P=E.pens,a=P.me.filter(Boolean).length,b=P.op.filter(Boolean).length,na=P.me.length,nb=P.op.length;
+  if(na<=5&&nb<=5){if(a+(5-na)<b||b+(5-nb)<a)return true;return na===5&&nb===5&&a!==b}return na===nb&&a!==b}
+function ePenNext(){eClr();if(ePenDone())return eEnd();const P=E.pens,mine=P.me.length<=P.op.length,s=E.s;let q=null;for(let kk=s>=4?3:2;kk>=2&&!q;kk--)q=eGenQ(kk,s,mine?ES.club:null);if(!q)q=eGenQ(2,0,null);
+  E.kind=mine?'pk':'pks';E.feed='';eShowQ(q,mine?8:7,ePenRow()+(mine?EL('אתם בועטים','Your kick'):esc(EL(...E.opp))+EL(' בועטת · תצילו',' to shoot · save it')))}
+function eCorner(mine){const opts=mine?['↖','⬆','↗']:['⬅','➡'];eDraw(`<div class="euq"><div class="eutitle2">${ePenRow()}${mine?EL('לאן בועטים?','Where do you shoot?'):EL('לאן קופצים?','Which way do you dive?')}</div><div class="eucorner" dir="ltr">${opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div></div>`);
+  let done=false;const go=i=>{if(done)return;done=true;eClr();const r=rnd(opts.length);
+    if(mine){const g=r!==i;E.pens.me.push(g);if(g){sfx.roar();buzz(120)}else sfx.groan();eFlow(g?EL('גוווול! ⚽','GOAL! ⚽'):EL('השוער עף לאותו צד! ❌','Keeper guessed right! ❌'),ePenNext,1800)}
+    else{const sv=r===i;E.pens.op.push(!sv);if(sv){sfx.roar();buzz(120)}else sfx.groan();eFlow(sv?EL('הצלה!!! 🧤','SAVED!!! 🧤'):EL('לצד השני... גול 😞','Wrong way... goal 😞'),ePenNext,1800)}};
+  app.querySelectorAll('.eucorner button').forEach(b=>b.onclick=()=>go(+b.dataset.i));eAt(()=>go(rnd(opts.length)),6000)}
+function eLine(r){return`${r.w?'✅':'❌'} ${r.a}-${r.b}${r.p?` (${EL('פנ׳','pens')} ${r.p[0]}-${r.p[1]})`:''} ${EL(...EOPP[r.s])}`}
+function eEnd(){eClr();E.over=true;const P=E.pens,pa=P?P.me.filter(Boolean).length:0,pb=P?P.op.filter(Boolean).length:0;
+  const win=!E.forfeit&&(E.gMe>E.gOp||(E.gMe===E.gOp&&pa>pb)),cur=ES.cur,oldBest=ES.best;cur.res.push({s:E.s,a:E.gMe,b:E.gOp,p:P?[pa,pb]:null,w:win});sfx.whistle(3);E.feed='';
+  const goals=E.scorers.length?`<div class="eugoals">${E.scorers.map(g=>`<div>${g.me?'⚽':'🔴'} ${g.min} ${esc(g.n)}</div>`).join('')}</div>`:'';
+  const tail=run=>`<div class="euq" style="margin-top:8px">${run.res.map(r=>`<div>${eLine(r)}</div>`).join('')}</div><button id="eagain" class="eugo" style="margin-top:10px">🔁 ${EL('עוד ערב אירופי','One more night')}</button><div class="row" style="justify-content:center;margin-top:8px"><button class="sec sm" id="eshare">📤 ${EL('שתף','Share')}</button><button class="sec sm" id="emenu">${EL('תפריט','Menu')}</button></div>`;
+  let html,run=cur;
+  if(win&&E.s===6){ES.cups++;ES.best=7;ES.runs++;ES.cur=null;eSave();confetti();setTimeout(confetti,900);setTimeout(confetti,1800);sfx.roar();html=`<div class="euover goal">🏆<br>${EL('זוכי אירופה!','Champions of Europe!')}</div>`+goals+tail(run)}
+  else if(win){cur.stage++;eSave();sfx.roar();confetti();html=`<div class="euover goal">✅ ${EL('ניצחון!','Win!')}</div>${goals}<div class="euover" style="font-size:18px;padding:6px">${EL('הבא בתור','Next up')}: ${EL(...ESTG[cur.stage])}</div><button id="enext" class="eugo">▶ ${EL('למשחק הבא','Next match')}</button><div style="text-align:center;margin-top:8px"><a href="#" id="emenu" style="color:#9fc4ff">${EL('תפריט','Menu')}</a></div>`}
+  else{ES.best=Math.max(ES.best,E.s);ES.runs++;ES.cur=null;eSave();sfx.groan();const rec=E.s>oldBest&&E.s>0;
+    const nx=E.s<6?`<small>${EL('עוד ניצחון אחד והייתם ב','One more win and you were in the ')}${EL(...ESTG[E.s+1])}</small>`:'';
+    html=`<div class="euover">💔 ${E.forfeit?EL('הפסד טכני','Forfeit'):EL('הודחתם ב','Out in the ')+EL(...ESTG[E.s])}${rec?`<small>⭐ ${EL('הכי רחוק שהגעתם אי פעם!','Your best run ever!')}</small>`:''}${nx}</div>`+goals+tail(run)}
+  eDraw(html);E.zPrev=E.z;
+  const on=(id,f)=>{const b=document.getElementById(id);if(b)b.onclick=e=>{e.preventDefault();f()}};
+  on('enext',ePre);on('emenu',eHome);on('eagain',()=>{au();ES.cur={stage:0,res:[]};eSave();ePre()});
+  on('eshare',async()=>{const t=`🌙 ${EL('ערב אירופי','European Night')} · ${CD[ES.club].l}\n${run.res.map(eLine).join('\n')}${win&&E.s===6?'\n🏆🏆🏆':''}\n${location.origin+location.pathname}`;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);alert(EL('הועתק','Copied'))}}catch(e){}})}
+
 // ---------- boot ----------
 async function boot(){let db=null;try{db=JSON.parse(localStorage.getItem(DBKEY)||'null')}catch(e){}if(!db&&window.__EMB)db=window.__EMB;
   if(!db){app.innerHTML=`<h1>פאס! נגד המחשב</h1><div class="box"><p>טוען בפעם הראשונה את מאגר השחקנים מוויקידאטה. זה לוקח כ-5 דקות, ואחר כך נשמר בטלפון.</p><div class="bar"><i id="pb" style="width:2%"></i></div><p class="mut" id="pt">מתחיל…</p></div>`;
     try{db=await buildDB((t,p)=>{$('#pt').textContent=TX(t);$('#pb').style.width=p+'%'})}catch(e){app.innerHTML=`<h1>פאס!</h1><div class="msg">לא הצלחתי לטעון את המאגר מוויקידאטה. בדוק חיבור ונסה שוב.</div><button onclick="location.reload()">נסה שוב</button>`;return}}
-  loadDB(db);home()}
+  loadDB(db);location.hash==='#euro'?eHome():home()}
 applyLang();
 boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
