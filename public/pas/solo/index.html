@@ -701,6 +701,7 @@ async function boot(){let db=null;try{db=JSON.parse(localStorage.getItem(DBKEY)|
   if(!db){try{const r=await fetch('db10.json',{cache:'no-cache'});if(r.ok){db=await r.json();try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch(e){}}}catch(e){}}
   if(!db){app.innerHTML=`<h1>פאס! נגד המחשב</h1><div class="box"><p>טוען בפעם הראשונה את מאגר השחקנים מוויקידאטה. זה לוקח כ-5 דקות, ואחר כך נשמר בטלפון.</p><div class="bar"><i id="pb" style="width:2%"></i></div><p class="mut" id="pt">מתחיל…</p></div>`;
     try{db=await buildDB((t,p)=>{$('#pt').textContent=TX(t);$('#pb').style.width=p+'%'})}catch(e){app.innerHTML=`<h1>פאס!</h1><div class="msg">לא הצלחתי לטעון את המאגר מוויקידאטה. בדוק חיבור ונסה שוב.</div><button onclick="location.reload()">נסה שוב</button>`;return}}
+  try{for(let v=1;v<10;v++)localStorage.removeItem('pas_solo_db_v'+v)}catch(e){}
   loadDB(db);location.hash==='#euro'?eHome():home()}
 applyLang();
 boot();
