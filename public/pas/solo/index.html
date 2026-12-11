@@ -211,7 +211,7 @@ async function buildDB(prog){
   title(CHAMP,'CHAMP');title(CUP,'CUP');
   UCL.forEach(([Y,q])=>(byClub[q]||[]).forEach(([p,s,e])=>{if(inSeason(s,e,Y))add('UCL',p)}));
   P.forEach(p=>{const o=INFO[p]||{n:[],pos:[],ev:[]};
-    if(!isr(p)){add('FOR',p);o.n.forEach(n=>{const c=CONT[n];if(c==='AF')add('FOR_AF',p);if(c==='SA')add('FOR_SA',p);if(c==='EE')add('FOR_EE',p);if(n==='Q155')add('FOR_BRA',p);if(n==='Q1033')add('FOR_NGA',p)})}
+    if(!isr(p)&&o.n.length&&!(S.NT&&S.NT.has(p))&&!(S.U21&&S.U21.has(p))&&!(S.ABROAD&&S.ABROAD.has(p))){add('FOR',p);o.n.forEach(n=>{const c=CONT[n];if(c==='AF')add('FOR_AF',p);if(c==='SA')add('FOR_SA',p);if(c==='EE')add('FOR_EE',p);if(n==='Q155')add('FOR_BRA',p);if(n==='Q1033')add('FOR_NGA',p)})}
     o.pos.forEach(q=>{const k=POS[q];if(k)add(k,p)});
     if(o.b&&o.b>=2000)add('BORN2000',p);if(o.b&&o.b<=1975)add('PRE2000',p);
     if(Object.values(cities[p]||{}).some(s=>s.size>=2))add('DERBY',p);
@@ -235,7 +235,9 @@ function phon(s){s=String(s||'').toLowerCase().normalize('NFKD').replace(/[\u030
   s=s.replace(/sch|sh/g,'S').replace(/tch|ch|tz|ts|zh/g,'Z').replace(/i[cć]h?\b/g,'iZ').replace(/kh/g,'').replace(/ph/g,'P').replace(/th/g,'T').replace(/ck/g,'K').replace(/c(?=[eiy])/g,'S').replace(/x/g,'KS');
   const L={b:'B',v:'B',w:'B',p:'P',f:'P',k:'K',c:'K',q:'K',g:'G',j:'J',d:'D',t:'T',s:'S','ç':'S',z:'Z',l:'L',m:'M',n:'N',r:'R',S:'S',Z:'Z',P:'P',T:'T',K:'K'};
   let o='';for(const ch of s)if(L[ch])o+=L[ch];return o.replace(/(.)\1+/g,'$1')}
-function loadDB(db){DB=db;PL=db.p.map((r,i)=>{const cats=new Set(r[3].map(j=>db.k[j]));const names=[r[0],r[1],...(r[5]||[])].filter(Boolean);return{i,he:r[0],en:r[1],fame:r[2],cats,cur:new Set(r[4]),b:r[6]||0,ly:r[7]||0,names,nn:names.map(norm),ph:names.map(phon)}});}
+const ILFN=/^(יוסי|אבי|משה|אלי|שלומי|רוני|עמית|איתי|ליאור|אייל|גיא|עומר|יניב|אלון|ניר|תומר|אורי|עידן|רועי|שי|דור|אופיר|אסף|אור|טל|חיים|יעקב|שמעון|אברהם|יצחק|מאור|סתיו|עדי|נועם|יונתן|אלירן|ערן|אוראל|אליאב|דולב|מתן|אבירם|גל|ירדן|ברק|שלום|ציון|אהרון|מרדכי|יהודה|אליניב|שגיב|רז|לירן|גילי|נדב|עמרי|ששון|ניסים)\s/;
+const FORK=['FOR','FOR_AF','FOR_SA','FOR_EE','FOR_BRA','FOR_NGA'];
+function loadDB(db){DB=db;PL=db.p.map((r,i)=>{const cats=new Set(r[3].map(j=>db.k[j]));if(cats.has('FOR')&&(cats.has('NT')||cats.has('U21')||cats.has('ABROAD')||(ILFN.test(r[0])&&!['FOR_AF','FOR_SA','FOR_EE','FOR_BRA','FOR_NGA'].some(x=>cats.has(x)))))FORK.forEach(x=>cats.delete(x));const names=[r[0],r[1],...(r[5]||[])].filter(Boolean);return{i,he:r[0],en:r[1],fame:r[2],cats,cur:new Set(r[4]),b:r[6]||0,ly:r[7]||0,names,nn:names.map(norm),ph:names.map(phon)}});}
 
 // ---------------- cards ----------------
 // [key,label,type,count,plus2,extreme]
