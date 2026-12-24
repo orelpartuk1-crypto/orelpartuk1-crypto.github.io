@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>…</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#071d50;color:#fff;font:18px system-ui,sans-serif;text-align:center}form{display:none;padding:24px;max-width:320px}input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin-top:12px;border:0;border-radius:10px;text-align:center}button{background:#ffd21f;font-weight:700}</style></head>
+<body><p id="w">טוען…</p><form id="f"><b>העמוד הזה פרטי</b><p id="m">צריך את הקישור המלא. אפשר גם להדביק כאן את הקוד שבסוף הקישור.</p><input id="i" autocomplete="off" aria-label="קוד" dir="ltr"><button>פתיחה</button></form>
+<script>
+(async()=>{
+const ROOT='../',PAGE='new',VER='150d240dd1',SK='shl_k';
+const st={get:()=>{try{return localStorage.getItem(SK)||''}catch(e){return''}},set:v=>{try{localStorage.setItem(SK,v)}catch(e){}}};
+// #<key>, #<key>.<room>, or #<room> / #<mode> with the key already on this device
+let h=location.hash.slice(1),k='',r='';
+const m=h.match(/^([A-Za-z0-9]{18})(?:\.(.*))?$/);if(m){k=m[1];r=m[2]||''}else r=h;
+const get=async n=>{const x=await fetch(ROOT+n+'.bin?v='+VER);if(!x.ok)throw Error('net');return new Uint8Array(await x.arrayBuffer())};
+const open=async(b,key)=>{const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text()};
+const ask=t=>{w.style.display='none';f.style.display='block';if(t)document.getElementById('m').textContent=t};
+const w=document.getElementById('w'),f=document.getElementById('f');
+async function run(kk){
+ const key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(kk)),'AES-GCM',false,['decrypt']);
+ let page;const bins=await Promise.all([get(PAGE),get('db')]);
+ try{page=JSON.parse(await open(bins[0],key))}catch(e){return false}
+ const db=await open(bins[1],key);st.set(kk);
+ window.__K=kk;window.__R=r;
+ window.__L=x=>location.origin+location.pathname+'#'+kk+(x?'.'+x:'');
+ window.__H=()=>{const q=location.hash.slice(1);return q===kk||!q?'':'#'+(q.startsWith(kk+'.')?q.slice(kk.length+1):q)};
+ history.replaceState(null,'',location.pathname+location.search+'#'+kk+(r?'.'+r:''));
+ const F=window.__F={};for(const[p,b]of Object.entries(page.files)){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);F[p]=URL.createObjectURL(new Blob([u],{type:p.endsWith('png')?'image/png':'image/webp'}))}
+ const of=window.fetch.bind(window);window.fetch=(u,o)=>/db10\.json$/.test(String(u))?Promise.resolve(new Response(db,{headers:{'content-type':'application/json'}})):of(u,o);
+ if(page.emb)window.__EMB=JSON.parse(db);
+ const man=page.manifest?'data:application/manifest+json,'+encodeURIComponent(JSON.stringify({...page.manifest,start_url:location.origin+location.pathname+'#'+kk,scope:new URL(ROOT,location.href).href})):'';
+ const html=page.html.replace(/\{\{(img\/[^}]+)\}\}/g,(_,p)=>F[p]).replace('{{MANIFEST}}',()=>man);
+ if('serviceWorker'in navigator)navigator.serviceWorker.register(ROOT+'sw.js').catch(()=>{});
+ document.open();document.write(html);document.close();
+ window.addEventListener('hashchange',()=>{if(/\.\d{5}$/.test(location.hash))location.reload()});
+ return true}
+f.onsubmit=async e=>{e.preventDefault();const v=(document.getElementById('i').value.match(/[A-Za-z0-9]{18}/)||[''])[0];try{if(!v||!await run(v))ask('הקוד לא נכון. נסו להעתיק שוב את הקישור.')}catch(x){ask('אין חיבור לרשת. נסו שוב.')}};
+try{for(const c of[...new Set([k,st.get()])])if(c&&await run(c))return;ask(k?'הקישור הזה כבר לא תקף. בקשו קישור חדש.':'')}
+catch(e){ask(e.message==='net'||e instanceof TypeError?'אין חיבור לרשת. בדקו את החיבור ורעננו.':'הדפדפן הזה ישן מדי. נסו לעדכן אותו.')}
+})()
+</script></body></html>
