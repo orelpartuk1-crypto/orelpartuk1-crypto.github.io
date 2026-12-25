@@ -4,7 +4,7 @@
 <body><p id="w">טוען…</p><form id="f"><b>העמוד הזה פרטי</b><p id="m">צריך את הקישור המלא. אפשר גם להדביק כאן את הקוד שבסוף הקישור.</p><input id="i" autocomplete="off" aria-label="קוד" dir="ltr"><button>פתיחה</button></form>
 <script>
 (async()=>{
-const ROOT='../',PAGE='solo',VER='6678f23c68',SK='shl_k';
+const ROOT='../',PAGE='solo',VER='cb2ab251db',SK='shl_k';
 const st={get:()=>{try{return localStorage.getItem(SK)||''}catch(e){return''}},set:v=>{try{localStorage.setItem(SK,v)}catch(e){}}};
 // #<key>, #<key>.<room>, or #<room> / #<mode> with the key already on this device
 let h=location.hash.slice(1),k='',r='';
@@ -18,6 +18,7 @@ async function run(kk){
  let page;const bins=await Promise.all([get(PAGE),get('db')]);
  try{page=JSON.parse(await open(bins[0],key))}catch(e){return false}
  const db=await open(bins[1],key);st.set(kk);
+ window.__M=async()=>{const s=atob(await open(await get('music'),key)),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
  window.__K=kk;window.__R=r;
  window.__L=x=>location.origin+location.pathname+'#'+kk+(x?'.'+x:'');
  window.__H=()=>{const q=location.hash.slice(1);return q===kk||!q?'':'#'+(q.startsWith(kk+'.')?q.slice(kk.length+1):q)};
