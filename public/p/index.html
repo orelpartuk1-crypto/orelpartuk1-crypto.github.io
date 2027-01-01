@@ -4,7 +4,7 @@
 <body><p id="w">טוען…</p><form id="f"><b>העמוד הזה פרטי</b><p id="m">צריך את הקישור המלא. אפשר גם להדביק כאן את הקוד שבסוף הקישור.</p><input id="i" autocomplete="off" aria-label="קוד" dir="ltr"><button>פתיחה</button></form>
 <script>
 (async()=>{
-const ROOT='./',PAGE='main',VER='0393b3ad2f',SK='shl_k';
+const ROOT='./',PAGE='main',VER='b0c6e3f2b9',SK='shl_k';
 const st={get:()=>{try{return localStorage.getItem(SK)||''}catch(e){return''}},set:v=>{try{localStorage.setItem(SK,v)}catch(e){}}};
 // #<key>, #<key>.<room>, or #<room> / #<mode> with the key already on this device
 let h=location.hash.slice(1),k='',r='';
@@ -22,11 +22,13 @@ async function run(kk){
  window.__K=kk;window.__R=r;
  window.__L=x=>location.origin+location.pathname+'#'+kk+(x?'.'+x:'');
  window.__H=()=>{const q=location.hash.slice(1);return q===kk||!q?'':'#'+(q.startsWith(kk+'.')?q.slice(kk.length+1):q)};
- history.replaceState(null,'',location.pathname+location.search+'#'+kk+(r?'.'+r:''));
+ // i=2 marks an icon added without the old status bar setting: its page reaches the end of the screen (see new/index.html)
+ const q=new URLSearchParams(location.search);if(PAGE==='new'&&navigator.standalone===false)q.set('i','2');const qs=q.toString();
+ history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+'#'+kk+(r?'.'+r:''));
  const F=window.__F={};for(const[p,b]of Object.entries(page.files)){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);F[p]=URL.createObjectURL(new Blob([u],{type:p.endsWith('png')?'image/png':'image/webp'}))}
  const of=window.fetch.bind(window);window.fetch=(u,o)=>/db10\.json$/.test(String(u))?Promise.resolve(new Response(db,{headers:{'content-type':'application/json'}})):of(u,o);
  if(page.emb)window.__EMB=JSON.parse(db);
- const man=page.manifest?'data:application/manifest+json,'+encodeURIComponent(JSON.stringify({...page.manifest,start_url:location.origin+location.pathname+'#'+kk,scope:new URL(ROOT,location.href).href})):'';
+ const man=page.manifest?'data:application/manifest+json,'+encodeURIComponent(JSON.stringify({...page.manifest,start_url:location.origin+location.pathname+(PAGE==='new'?'?i=2':'')+'#'+kk,scope:new URL(ROOT,location.href).href})):'';
  const html=page.html.replace(/\{\{(img\/[^}]+)\}\}/g,(_,p)=>F[p]).replace('{{MANIFEST}}',()=>man);
  if('serviceWorker'in navigator)navigator.serviceWorker.register(ROOT+'sw.js').catch(()=>{});
  document.open();document.write(html);document.close();
